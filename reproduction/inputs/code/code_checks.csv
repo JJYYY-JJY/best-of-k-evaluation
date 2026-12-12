@@ -1,0 +1,4 @@
+cell,max_z
+humaneval+_llama3-8b_llama3.1-70b,3.138545892920677
+livecodebench_llama3-8b_llama3.1-70b,1.9535232948381542
+mbpp+_llama3-8b_llama3.1-70b,0.9787751924316315

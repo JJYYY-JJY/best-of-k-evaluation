@@ -1,0 +1,3 @@
+domain,cells,solved,exact,finite,robust,exact_robust,depth32_joint,approx_attempt,median_exact_span,max_correction
+choice,95,95,37,86,36,23,14,67,0.052645178659519135,1.6118351449976786e-09
+code,24,24,0,3,0,0,0,24,,0.0

@@ -1,0 +1,170 @@
+[
+ {
+  "m": 1,
+  "lengths_checked": [
+   1,
+   1
+  ],
+  "words": 2,
+  "odd_products": 1,
+  "cyclotomic_order": 4,
+  "degree": 2,
+  "next_r": 2,
+  "next_top_gap_numerator": 2,
+  "next_top_gap_denominator": 4
+ },
+ {
+  "m": 2,
+  "lengths_checked": [
+   1,
+   2
+  ],
+  "words": 6,
+  "odd_products": 3,
+  "cyclotomic_order": 6,
+  "degree": 2,
+  "next_r": 3,
+  "next_top_gap_numerator": 3,
+  "next_top_gap_denominator": 16
+ },
+ {
+  "m": 3,
+  "lengths_checked": [
+   1,
+   3
+  ],
+  "words": 14,
+  "odd_products": 7,
+  "cyclotomic_order": 8,
+  "degree": 4,
+  "next_r": 4,
+  "next_top_gap_numerator": 4,
+  "next_top_gap_denominator": 64
+ },
+ {
+  "m": 4,
+  "lengths_checked": [
+   1,
+   4
+  ],
+  "words": 30,
+  "odd_products": 15,
+  "cyclotomic_order": 10,
+  "degree": 4,
+  "next_r": 5,
+  "next_top_gap_numerator": 5,
+  "next_top_gap_denominator": 256
+ },
+ {
+  "m": 5,
+  "lengths_checked": [
+   1,
+   5
+  ],
+  "words": 62,
+  "odd_products": 31,
+  "cyclotomic_order": 12,
+  "degree": 4,
+  "next_r": 6,
+  "next_top_gap_numerator": 6,
+  "next_top_gap_denominator": 1024
+ },
+ {
+  "m": 6,
+  "lengths_checked": [
+   1,
+   6
+  ],
+  "words": 126,
+  "odd_products": 63,
+  "cyclotomic_order": 14,
+  "degree": 6,
+  "next_r": 7,
+  "next_top_gap_numerator": 7,
+  "next_top_gap_denominator": 4096
+ },
+ {
+  "m": 7,
+  "lengths_checked": [
+   1,
+   7
+  ],
+  "words": 254,
+  "odd_products": 127,
+  "cyclotomic_order": 16,
+  "degree": 8,
+  "next_r": 8,
+  "next_top_gap_numerator": 8,
+  "next_top_gap_denominator": 16384
+ },
+ {
+  "m": 8,
+  "lengths_checked": [
+   1,
+   8
+  ],
+  "words": 510,
+  "odd_products": 255,
+  "cyclotomic_order": 18,
+  "degree": 6,
+  "next_r": 9,
+  "next_top_gap_numerator": 9,
+  "next_top_gap_denominator": 65536
+ },
+ {
+  "m": 9,
+  "lengths_checked": [
+   1,
+   9
+  ],
+  "words": 1022,
+  "odd_products": 511,
+  "cyclotomic_order": 20,
+  "degree": 8,
+  "next_r": 10,
+  "next_top_gap_numerator": 10,
+  "next_top_gap_denominator": 262144
+ },
+ {
+  "m": 10,
+  "lengths_checked": [
+   1,
+   10
+  ],
+  "words": 2046,
+  "odd_products": 1023,
+  "cyclotomic_order": 22,
+  "degree": 10,
+  "next_r": 11,
+  "next_top_gap_numerator": 11,
+  "next_top_gap_denominator": 1048576
+ },
+ {
+  "m": 11,
+  "lengths_checked": [
+   1,
+   11
+  ],
+  "words": 4094,
+  "odd_products": 2047,
+  "cyclotomic_order": 24,
+  "degree": 8,
+  "next_r": 12,
+  "next_top_gap_numerator": 12,
+  "next_top_gap_denominator": 4194304
+ },
+ {
+  "m": 12,
+  "lengths_checked": [
+   1,
+   12
+  ],
+  "words": 8190,
+  "odd_products": 4095,
+  "cyclotomic_order": 26,
+  "degree": 12,
+  "next_r": 13,
+  "next_top_gap_numerator": 13,
+  "next_top_gap_denominator": 16777216
+ }
+]

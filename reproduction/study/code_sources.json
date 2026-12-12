@@ -1,0 +1,80 @@
+{
+  "repo": "RUCKBReasoning/CodeRM",
+  "ref": "aa4946e9245ed41e24d60ad29e965132b5b84fe6",
+  "archive": "https://drive.google.com/drive/folders/1-wUvy9Ox49V5CY38TMjCr5RlLysapyyj",
+  "archive_sha256": "728780d642f465e91f8619de1bae0cb3192519278e87014d546cee9921d4e6c5",
+  "labels": {
+    "humaneval+_llama3-8b": {
+      "sha": "5f227514226499122491a8958c100723613a3992",
+      "path": "data/result/humaneval+/sol_llama3-8b_200_anno.jsonl",
+      "n": 164,
+      "label_sha256": "8b393b51fb3dec358a5afd50d1c568c6f04ffbe3fe8568b698c8f7a1590bbc03"
+    },
+    "humaneval+_llama3-70b": {
+      "sha": "c5a716054f3763953fd99219706e810848faab08",
+      "path": "data/result/humaneval+/sol_llama3-70b_200_anno.jsonl",
+      "n": 164,
+      "label_sha256": "ee0af8ef0b1759a2b3bf7c4b0fdfff7dabc7426616b4082f5cdf38ae4069b1fc"
+    },
+    "humaneval+_gpt-4o-mini-2024-07-18": {
+      "sha": "9404cd4d3c0f6b3e118fec0900ac10a31d759423",
+      "path": "data/result/humaneval+/sol_gpt-4o-mini-2024-07-18_200_anno.jsonl",
+      "n": 164,
+      "label_sha256": "72827e729bdc17b3b0b97ed564bfaa0be178c6f754ac82e089cff5fd161a05d0"
+    },
+    "humaneval+_gpt-3.5-turbo": {
+      "sha": "67561919e34fccdad9be338c1ab8684562aa76f3",
+      "path": "data/result/humaneval+/sol_gpt-3.5-turbo_200_anno.jsonl",
+      "n": 164,
+      "label_sha256": "007558ccf5835443fbc6ba4eedf524cfa64887231082db2c9b7d8a14c2eb2434"
+    },
+    "mbpp+_llama3-8b": {
+      "sha": "c493045cc4f76b5255442a7adc02b8188c8d15f9",
+      "path": "data/result/mbpp+/sol_llama3-8b_200_anno.jsonl",
+      "n": 378,
+      "label_sha256": "b5a7b0abf0f8ea34a4d0dec5328eb0d9e2d6fa87e71afdc598c2bca2fb169a70"
+    },
+    "mbpp+_llama3-70b": {
+      "sha": "834f657a34e9c30f1ac53bee1ddc94d424796f36",
+      "path": "data/result/mbpp+/sol_llama3-70b_200_anno.jsonl",
+      "n": 378,
+      "label_sha256": "00b5ea3740b865d69493f92449cf6133a190505c28380653a603c244b43bae9f"
+    },
+    "mbpp+_gpt-4o-mini-2024-07-18": {
+      "sha": "c2799cf88abf72498c62ec582e9afc07af2514d5",
+      "path": "data/result/mbpp+/sol_gpt-4o-mini-2024-07-18_200_anno.jsonl",
+      "n": 378,
+      "label_sha256": "4c2dbc149e088c98fc9d1f7722d22b1123878c986b048261ce6adadf217df705"
+    },
+    "mbpp+_gpt-3.5-turbo": {
+      "sha": "f52ecdda7a7aa670cc2009cc511a1ca3659d3453",
+      "path": "data/result/mbpp+/sol_gpt-3.5-turbo_200_anno.jsonl",
+      "n": 378,
+      "label_sha256": "aba5bd54985cea24f6e27eaf390a944bc635dea81c236f0fc56e70f274146211"
+    },
+    "livecodebench_llama3-8b": {
+      "sha": "3e88bd90548acc9d540ce11a13d5a3d8ff0630e4",
+      "path": "data/result/livecodebench/sol_llama3-8b_100_anno.jsonl",
+      "n": 168,
+      "label_sha256": "cef8f136915e605122acc1fa432ac70142bb67d7d6e0f0dbf239b61dc5d7a97a"
+    },
+    "livecodebench_llama3-70b": {
+      "sha": "78a04884317fdb33496213a610cae9090e64809c",
+      "path": "data/result/livecodebench/sol_llama3-70b_100_anno.jsonl",
+      "n": 168,
+      "label_sha256": "e0420eb7121efabcaf252d7715517d97506902113f4286422a246543994dd29f"
+    },
+    "livecodebench_gpt-4o-mini-2024-07-18": {
+      "sha": "e430143b863b307aa125fb17dcd2047528b77629",
+      "path": "data/result/livecodebench/sol_gpt-4o-mini-2024-07-18_100_anno.jsonl",
+      "n": 168,
+      "label_sha256": "2f0585d1d6d02eba1b09ed3b978fc032bace4698ae0706fcd22a7d32da0caa4c"
+    },
+    "livecodebench_gpt-3.5-turbo": {
+      "sha": "e78b89a401fff7f1c2b8fde15e3bf1e43c932143",
+      "path": "data/result/livecodebench/sol_gpt-3.5-turbo_100_anno.jsonl",
+      "n": 168,
+      "label_sha256": "ee71bbdebcfa4036799d09033a60d0f339b2ee95cff6532fb63e406ea38607bb"
+    }
+  }
+}

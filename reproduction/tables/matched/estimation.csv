@@ -1,0 +1,2 @@
+zero_rmse,zero_mse,zero_better_zero,trained_rmse,trained_mse,trained_better_zero,half_rmse,half_mse,half_better_zero,signed_rmse,signed_mse,signed_better_zero,known_rmse,known_mse,known_better_zero
+0.003069252171352413,2.2671697649843562e-05,0,0.005009131065734293,2.6385478497179283e-05,4,0.02237069185521636,0.0005004485150347452,0,0.04413939263141168,0.0019513155739545407,0,0.001981063767440507,5.175117474807491e-06,7

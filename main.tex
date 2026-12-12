@@ -1,0 +1,1978 @@
+\documentclass[10pt,letterpaper]{article}
+% Figures are PDF originals. Builds need no external conversion.
+\newcommand{\DoNotLoadEpstopdf}{}
+% Omit the path-dependent identifier for reproducible pdfTeX builds.
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+% Preserve large operators and delimiters when copying math from the PDF.
+\ifdefined\pdfglyphtounicode
+  \IfFileExists{glyphtounicode-cmr.tex}{\input{glyphtounicode-cmr.tex}}{}
+\fi
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype}
+\usepackage[round,authoryear]{natbib}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks,allcolors=MidnightBlue]{hyperref}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\newcommand{\AuthorName}{Junye Ji}
+\newcommand{\Affiliation}{Department of Mathematics, University of Washington}
+\newcommand{\AuthorEmail}{junyej@uw.edu}
+\hypersetup{
+  bookmarksnumbered=true,
+  pdfdisplaydoctitle=true,
+  pdftitle={Can Short Rankings Predict Best-of-K? Sharp Limits and Evaluation Design},
+  pdfauthor={\AuthorName},
+  pdfkeywords={best-of-K, verifier evaluation, statistical decision theory, optimal experimental design},
+  pdfsubject={Identification, inference and experimental design for ranked model outputs}}
+\setlength{\textfloatsep}{12pt plus 3pt minus 3pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\belowcaptionskip}{2pt}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\bottomfraction}{.75}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.70}
+\raggedbottom
+\clubpenalty=5000
+\widowpenalty=5000
+\displaywidowpenalty=2500
+\renewcommand{\bibsection}{%
+  \section*{\refname}\addcontentsline{toc}{section}{\refname}}
+\usepackage{url}
+\urlstyle{same}
+\newcommand{\Var}{\operatorname{Var}}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\bin}{\operatorname{Bin}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+
+\title{\textbf{Can Short Rankings Predict Best-of-$K$?}\\[3pt]
+\large Sharp Limits and Evaluation Design}
+\author{\AuthorName\\[3pt]
+  \small \Affiliation\\[-1pt]
+  \small \href{mailto:\AuthorEmail}{\texttt{\AuthorEmail}}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Two systems can agree on the probability of every sequence of
+correctness labels in score order for eight candidates, yet select
+a correct answer from 64 with probabilities $14.1\%$ and $85.9\%$.
+For every $K>m$, we determine the largest such gap in best-of-$K$
+accuracy. The gap is unchanged if we retain only the winner accuracies
+through depth $m$.
+
+Suppose we can label one answer, chosen by rank, in each independent
+ranking. At a fixed ranking depth, one approximation problem gives
+the exact minimax error for deciding whether accuracy rises from
+$L$ to $K$ candidates at a specified gap. It also gives the exact
+minimax mean squared error among affine estimates of the gain.
+For fixed $K>L$ with $K\ge3$ and a positive limiting ratio of labels
+to scores, mixing at most three depths strictly improves on
+every common depth to first order in minimax mean squared error.
+
+To compare eight candidates with sixteen, we use 4,800 scores and
+239 labels at depths 15 and 24. Worst-case root mean squared error
+is $2.0252$ percentage points, below the $2.0616$-point lower bound
+for any common depth chosen once, even at random. Majority vote
+guarantees at most $5\%$ error at a gap of $3.535$ points. No common
+depth does so even at $3.624$ points. Across 135 configurations
+sharing data, a tie-adjusted version of the estimate beats
+predicting zero change in only 43.
+\end{abstract}
+
+\section{Introduction}
+On a GPQA candidate pool \citep{gpqa,weaver}, a verifier choosing
+among eight independent draws has accuracy $33.23\%$. Should we give it 64?
+With the archived scores, accuracy rises to $36.70\%$. A second scoring
+mechanism on the same candidates gives $29.17\%$. It permutes scores
+according to a hidden question subtype drawn once per visit. The
+mechanisms agree on all 256 probabilities of seeing the eight correctness
+labels in score order, pooled across questions. Even unlimited data of
+this form cannot tell us which way accuracy will move.
+
+More draws give a correct answer more chances to appear. They also give
+a rare, highly scored error more chances to win. Such reversals occur
+with learned verifiers \citep[Sec.~5.1]{cobbe} and proxy reward models
+\citep[Fig.~2a]{gao}. We ask two questions about the accuracy $A_k$ of
+the selected answer.
+
+\paragraph{What does a short ranking identify?}
+If two systems agree on the distribution of their ranked labels at depth
+$m$, how far apart can their accuracies be at $K>m$?
+Theorem~\ref{thm:width} gives an exact answer. One pair attains the
+largest gap at every longer budget while agreeing even on the chance
+of generating at least one correct answer at \emph{every} budget.
+
+\paragraph{Which rankings should we collect?}
+Suppose an expert can check one answer per ranking. At a given depth,
+one approximation curve determines both the optimal test and the
+optimal affine estimate of the gain under squared loss
+(Theorems~\ref{thm:test} and~\ref{thm:affine}). If generation is also
+under our control, a ranking of fifteen can help evaluate a policy
+that chooses among sixteen. It estimates part of the gain cheaply.
+A longer ranking supplies the rest. Section~\ref{sec:design} shows
+when this beats using one depth throughout, even if the evaluator
+draws that depth at random and adapts its queries to previous labels.
+Section~\ref{sec:data} examines the cost of protecting against large
+changes when actual changes are small.
+
+\paragraph{Related work.}
+\citet[Proposition~3.1, Lemma~A.2 and Corollary~A.10]{gui} derive
+the winner and subset identities and show that arbitrarily close
+short curves can hide a later return to baseline. The tail of the score
+distribution and the discreteness of the judge both matter
+\citep{yano,discrete}. For oracle pass@$k$, mixture models and moment
+bounds describe what can be inferred from short samples
+\citep{kazdan,singh,zhang}. Here the score order carries information
+beyond the count of correct answers. We use an ordered cancellation
+identity \citep{uhrig,yangliu} to attain a polynomial approximation
+bound under equality of the full distribution in that order.
+
+Our decision curve is related to optimal recovery in Gaussian models
+\citep{donoho} and the chi-square modulus for a fixed observation law
+\citep[Theorem~1 of the preprint]{polyanskiy}. Here the evaluator chooses
+which Bernoulli variable to observe. This connects the problem to
+optimal allocation \citep{elfving,logging} and sequential evaluation
+\citep{bielakova}. \citet[Theorem~13 and Appendix~F]{sarkar} study
+adaptive acquisition and delayed labels for an entire curve on one
+question. We estimate one contrast over independent questions.
+Section~\ref{sec:design} relates the resulting vote to their centered
+estimates and to the pooled estimator of \citet{boNdr}.
+
+\section{What can a ranked log hide?}
+Draw a question $q$ and generate a \emph{slate} of $k$ candidates.
+Their scores and correctness labels $(S,Y)$, $Y\in\{0,1\}$, are
+independent and identically distributed (iid) conditional on $q$.
+The question distribution, generator and verifier stay fixed across
+budgets. Best-of-$k$ selects the highest score. Each draw gets an
+independent uniform priority $V$ to break ties. A ranked log keeps
+the labels in increasing order after tie breaking. Rank $k$ wins.
+
+For the conditional score CDF $F_q$, set
+$U=F_q(S^-)+V\{F_q(S)-F_q(S^-)\}$. This spreads each atom across
+its CDF jump, preserving the order and making $U$ uniform on $[0,1]$
+given $q$. Put $f(u)=\E_q\Prb(Y=1\mid U=u,q)$ and
+$\ip{v}{f}=\int_0^1 v(u)f(u)\dd u$. Conditioning on the ordered
+percentiles gives \citep{gui,khalaf,sarkar}
+\begin{equation}\label{eq:rank}
+ A_k=\ip{a_k}{f},\quad a_k(u)=ku^{k-1},\qquad
+ \E Y_{(j)}=\ip{b_{d,j}}{f},\quad
+ b_{d,j}(u)=d\binom{d-1}{j-1}u^{j-1}(1-u)^{d-j},
+\end{equation}
+where $j$ indexes a slate of depth $d$. Every measurable $0\le f\le1$
+is attainable on a single question with uniform scores and Bernoulli
+labels of mean $f(U)$. Joint scoring or adaptive generation within
+a slate can violate this model.
+
+A uniform $k$-subset of a depth-$d$ slate has the same law as $k$
+fresh draws. Counting subsets by the rank of the winner gives
+\begin{equation}\label{eq:subsample}
+ A_k=\sum_{j=k}^d \frac{\binom{j-1}{k-1}}{\binom dk}\E Y_{(j)}
+ \qquad (k\le d).
+\end{equation}
+The ranked-log law gives the first $m$ accuracies and tells us
+which labels occur together. The \emph{width} of an observation is
+the largest gap in $A_K$ between systems that agree on it.
+
+\begin{theorem}[Exact width]\label{thm:width}
+For integers $K>m\ge1$, the widths given $(A_1,\ldots,A_m)$ and given the
+entire law of the ranked log coincide. Both equal
+\begin{align}
+ W_{m,K}
+ &=\min_{\deg p<m}\norm{a_K-p}_1 \nonumber\\
+ &=1+2\sum_{j=1}^m(-1)^j
+       \cos^{2K}\!\left(\frac{j\pi}{2(m+1)}\right).\label{eq:width}
+\end{align}
+One pair attains the width simultaneously for all $K>m$. Each mechanism has
+$A_1=\cdots=A_m=1/2$, and $A_K=(1\pm W_{m,K})/2$. Both have oracle
+pass@$k$ equal to $1-2^{-k}$ for every $k$.
+\end{theorem}
+
+\begin{figure}[t]
+ \centering
+ \includegraphics[width=\linewidth]{figs/ambiguity.pdf}
+ \caption{\textbf{Indistinguishable at eight draws.}
+ Color marks the percentiles where each system is correct. The two
+ systems agree on every ranked label probability through depth eight.
+ The gap grows from $2.82$ percentage points at 16 to $71.88$ at 64.}
+ \label{fig:width}
+\end{figure}
+
+\begin{proof}
+Equality of the first $m$ accuracies forces the difference $h$ of the
+profiles to be orthogonal to every polynomial $p$ of degree below $m$.
+Thus $\ip{a_K}{h}=\ip{a_K-p}{h}\le\norm{a_K-p}_1$ since $|h|\le1$.
+By \eqref{eq:subsample} this bounds both widths.
+
+Set $d=m+1$, $x_j=\cos^2(j\pi/(2d))$ and
+$h_m(u)=\sgn\sin(d\arccos(2u-1))$. This sign is positive near one and
+switches at $x_1,\dots,x_m$, the shifted roots of the Chebyshev
+polynomial of the second kind. The classical best $L^1$ approximant
+$p$ of degree below $m$ interpolates $a_K$ at these nodes
+\citep[p.~317, Eqs.~1.4--1.5]{nakatsukasa}. Since $a_K^{(m)}>0$
+on $(0,1)$, the residual has exactly $m$ zeros and sign $h_m$
+almost everywhere.
+
+To attain this bound while matching every ranked word, we use
+an identity for \emph{ordered} draws. For every $r\le m$
+and odd-cardinality $J\subseteq\{1,\dots,r\}$,
+\begin{equation}\label{eq:cancel}
+ \int_{0<u_1<\cdots<u_r<1}\prod_{j\in J}h_m(u_j)\dd\mathbf u=0.
+\end{equation}
+Appendix~\ref{sec:cancel} derives it from the switching construction
+of \citet{uhrig} and \citet{yangliu}. Taking $J=\{r\}$ annihilates
+$u^{r-1}$, hence $\ip{p}{h_m}=0$. Integrating $a_K$ on the alternating
+intervals gives $\norm{a_K-p}_1=\ip{a_K}{h_m}$ and \eqref{eq:width}.
+
+Take $f_\pm=(1\pm h_m)/2$ on one question (Figure~\ref{fig:width}).
+The probability of an ordered binary word $y$ of length $r\le m$ is
+\[
+ \frac{r!}{2^r}\int_{0<u_1<\cdots<u_r<1}
+ \prod_{j=1}^r[1\pm(2y_j-1)h_m(u_j)]\dd\mathbf u .
+\]
+Subtracting leaves only products of odd order, all zero by
+\eqref{eq:cancel}. Thus every word probability matches. Each draw
+is correct with probability $1/2$, giving the same oracle curve.
+\end{proof}
+
+\paragraph{A particular log can be more informative.}
+If $m\ge2$ and the only words are all zeros and all ones, each with
+probability $1/2$, two draws never disagree. For
+$p_q=\Prb(Y=1\mid q)$ this implies $\E p_q(1-p_q)=0$, hence
+$A_K=1/2$ at every budget. The first $m$ accuracies alone are the
+same as in Figure~\ref{fig:width}. This distinction between a
+particular observation and a worst case also matters for real scores.
+
+\begin{figure}[t]
+ \centering
+ \includegraphics[width=\linewidth]{figs/witness.pdf}
+ \caption{\textbf{Reversals on stored answers.}
+ (a) Mixing score permutations within a GPQA row preserves the
+ pooled distribution of eight labels exactly. (b) With row IDs
+ observed, each alternative uses a fixed permutation per row.
+ Shading marks reversals. Panel (b) uses 500 independent records.}
+ \label{fig:witness}
+\end{figure}
+
+\subsection{A reversal with the same candidates}\label{sec:witness}
+In the Weaver and CodeRM archives \citep{weaver,ma}, draw a row
+uniformly and sample with replacement from its 100 stored positions.
+Fix each candidate and its label. Permute the scores within a row,
+preserving the score histogram and oracle pass@$k$. We consider
+two different restrictions on the alternative (Figure~\ref{fig:witness}).
+
+\paragraph{Pooled words.}
+Draw a hidden subtype once per visit, before generating the slate.
+It selects a score permutation for the entire slate. Draws are iid
+given the row and subtype, and may be dependent given just the row.
+Only the ranked word is visible. The opening example uses all 646
+rows of the GPQA 8B pool and the \texttt{ArmorRM\_scores} field.
+Across 95 multiple-choice configurations we certify 37 exact
+matches that reverse the sign of $A_{64}-A_8$. In 23 of them both
+changes have magnitude at least half a percentage point. We found no
+exact reversal on code.
+
+\paragraph{Visible question IDs.}
+Fix one permutation per row across visits. Given 500 independent
+row and word pairs and equal prior odds, every test has error at
+least $40\%$ on our sign reversals for 72 of 95 multiple-choice
+and three of 24 code configurations. In 60 multiple-choice pairs
+both changes have magnitude at least half a point. These counts
+are lower bounds. Our search (Appendix~\ref{sec:cancel}) permits
+assignments a trained verifier may never produce.
+
+\section{What is one label worth?}\label{sec:test}
+Each new slate uses an independent draw from the question
+population. Before generating a slate, the evaluator fixes
+its depth using only past observations and private randomness. It
+sees the order after tie breaking, with no scores, ties, identities
+or outside predictors. It may request one label on the completed
+slate. That query closes the slate. Conditional on the past and the
+chosen rank, the label is Bernoulli with mean \eqref{eq:rank}.
+Appendix~\ref{sec:affineproof} also treats visible scores on
+unrelated, unknown scales.
+
+Fix integers $K>L\ge1$. Write $g=a_K-a_L$, $h=2f-1$ and
+$T(h)=\ip gh=2\Delta$, where $\Delta=A_K-A_L$.
+For depth $d$, write $\mathsf B_d c=\sum_jc_j b_{d,j}$ and
+$e_d(h)=\max_j|\ip{b_{d,j}}h|$. Define the curve
+\begin{equation}\label{eq:design}
+ \mathcal D_d(e)
+ =\min_{c\in\R^d}\{\norm{g-\mathsf B_dc}_1+e\norm c_1\}
+ =\max_{\norm h_\infty\le1,\,e_d(h)\le e}T(h),\qquad 0\le e\le1.
+\end{equation}
+Indeed, write the residual norm as a supremum over the weak-star
+compact unit ball of $L^\infty$. Interchanging optimizations by
+\citet[p.~174, corollary to Theorem~3.4]{sion} and minimizing over $c$
+imposes $e_d(h)\le e$. Injectivity of $\mathsf B_d$ gives attainment
+on the left. Weak-star compactness gives it on the right.
+
+If $L\le d<K$ then $\mathcal D_d(0)=W_{d,K}$, since the rank
+densities span all polynomials of degree below $d$, including $a_L$.
+For $d\ge K$ the intercept is zero and the slope determines the sampling cost.
+
+\subsection{Deciding the sign}
+For $n$ slates of fixed depth $d$, distinguish
+$\Delta\ge\gamma$ from $\Delta\le-\gamma$.
+For any nonzero $c$, draw rank $J$ with probability $|c_J|/\norm c_1$
+and report the \emph{signed vote}
+$V=\sgn(c_J)(2Y_{(J)}-1)$.
+
+\begin{theorem}[Exact testing error]\label{thm:test}
+Put $e_*=e_d(\sgn g)$. At $\gamma=\mathcal D_d(e)/2$ with
+$0<e<e_*$, the minimax probability of a wrong decision is
+\begin{equation}\label{eq:coin}
+ \mathcal E_n(e)=\Prb(Z<n/2)+\tfrac12\Prb(Z=n/2),\qquad
+ Z\sim\bin(n,(1+e)/2).
+\end{equation}
+Majority with fair ties on independent votes from any minimizer
+in \eqref{eq:design} is optimal even among adaptive tests. For
+$0<2\gamma\le\mathcal D_d(0)$ the error is $1/2$, even with all
+labels if $L\le d<K$.
+\end{theorem}
+\begin{proof}
+Below $e_*$ the derivative at $c=0$ along the best signed coordinate
+is $e-e_*<0$ since $g$ is nonzero almost everywhere. A minimizer thus
+has $S=\norm c_1>0$. Under the positive hypothesis,
+\[
+ S\,\E V=\ip{\mathsf B_dc}{h}
+ \ge 2\Delta-\norm{g-\mathsf B_dc}_1\ge eS.
+\]
+The opposite hypothesis gives $\E V\le-e$.
+
+Conversely, take a dual maximizer $h_*$ and the single-question
+profiles $(1\pm h_*)/2$. At rank $j$ the signed label $2Y-1$ has mean
+$\pm z_j$ with $z_j=\ip{b_{d,j}}{h_*}$. Given a sign of mean $\pm e$,
+reverse it with probability $(1-z_j/e)/2$. This simulates the label
+under either hypothesis, even if we choose $j$ after seeing earlier
+labels. Hence $n$ independent signs are at least as informative as
+any adaptive transcript \citep{blackwell}. Majority minimizes their
+equal-prior error. At $e=0$ label laws agree. Theorem~\ref{thm:width}
+gives the full-log pair.
+\end{proof}
+
+For a given gap with $\mathcal D_d(0)<2\gamma<\norm g_1$, solve
+$\mathcal D_d(e)=2\gamma$ and read off the error $\mathcal E_n(e)$
+in \eqref{eq:coin}. The solution is unique since the concave curve
+first reaches $\norm g_1$ at $e_*$. At $2\gamma=\norm g_1$ only
+$h=\pm\sgn g$ are possible. Query a rank attaining $e_*$ and orient
+by its sign, or guess if $e_*=0$.
+
+Conversely, for target error $0<\alpha<1/2$, solve
+$\mathcal E_n(e)=\alpha$. The required gap is $\mathcal D_d(e)/2$
+if $e\le e_*$. Otherwise no feasible gap suffices. For $d=L=8$,
+$K=16$ and $n=500$, the required margin at $5\%$ error is $13.344$
+percentage points, far above the $1.411$ points due to population
+ambiguity alone (Appendix~\ref{sec:finite}).
+
+\subsection{Estimating the gain}
+An affine rule fixes the ranks, intercept and label weights before
+observing any label. All may be jointly randomized. Write $\mathbf n=(n_d)$ for the slate counts by depth and
+$I(v)=v^2/(1-v^2)$ for $0\le v<1$, with $I(1)=+\infty$.
+
+\begin{theorem}[Exact affine risk]\label{thm:affine}
+With $n\ge1$ slates at one depth $d$, or any nonempty finite
+schedule $\mathbf n$, the respective minimax mean squared errors (MSEs) are
+\begin{align}
+ 4\mathcal R^{\rm aff}_{d,n}
+ &=\max_{0\le e\le1}\mathcal D_d(e)^2
+          \frac{1-e^2}{1+(n-1)e^2},\label{eq:affine}\\
+ 4\mathcal A(\mathbf n)
+ &=\max_{\norm h_\infty\le1}
+ \frac{T(h)^2}{1+\sum_d n_d I(e_d(h))}.\label{eq:mixrisk}
+\end{align}
+Set the ratio in \eqref{eq:mixrisk} to zero for $h\equiv1$ or $h\equiv-1$. Independent signed votes
+with a separate weight at each depth attain the bound. At a single
+depth an optimal estimate is $(1-e^2)\norm c_1\bar V/2$ for a
+maximizing $e$ and a suitable minimizer $c$ of \eqref{eq:design},
+with output zero if $c=0$.
+\end{theorem}
+
+For the lower bound we fit an affine rule to opposite profiles.
+A supporting plane then gives weights and a concave MSE bound tight
+at a worst profile (Appendix~\ref{sec:affineproof}).
+
+\paragraph{What can adaptation buy?}
+Let $G$ and $B$ cap the total numbers of scores and labels.
+Relax the integer counts in \eqref{eq:mixrisk} to nonnegative rates
+with $\sum d n_d\le G$ and $\sum n_d\le B$. The resulting minimum
+$\mathcal A_*$ satisfies
+\begin{equation}\label{eq:price}
+ 4\mathcal A_*=\max_{h,\alpha,\beta}
+ \frac{T(h)^2}{1+G\alpha+B\beta},
+ \qquad I(e_d(h))\le d\alpha+\beta \quad(1\le d\le G).
+\end{equation}
+Here $\norm h_\infty\le1$ and the prices per score and label are
+$\alpha,\beta\ge0$. Even randomized affine schedules have worst-case
+MSE at least $\mathcal A_*$. Allowing arbitrary estimates, adaptive
+depths and ranks, and early stopping, the minimax MSE $\mathcal R_G$
+obeys the following bound over the same feasible triples.
+\begin{equation}\label{eq:gaussprice}
+ 4\mathcal R_G\ge
+ \sup_{h,\alpha,\beta} T(h)^2 M\!\left(\sqrt{G\alpha+B\beta}\right)
+ \ge 4\kappa_{\rm N}\mathcal A_* .
+\end{equation}
+Here $M(a)$ is minimax MSE for $|t|\le1$ from $at+N$ with standard
+normal noise. The constant $\kappa_{\rm N}=\inf_{a\ge0}(1+a^2)M(a)$
+lies between $0.802176152724$ and $0.802176152725$. At fixed counts
+we likewise get a lower bound $\kappa_{\rm N}\mathcal A(\mathbf n)$.
+Sharpness holds for scalar signs (Appendix~\ref{sec:normal}) and
+remains open for rank queries.
+
+\section{Which depths should we collect?}\label{sec:design}
+A policy that deploys $K$ candidates can be evaluated using a
+different number $d$. At $d\ge K$, subtract the two subset formulas
+in \eqref{eq:subsample} to get $g=\mathsf B_dc_d$, where
+\begin{equation}\label{eq:c}
+ c_{d,j}=\frac{\binom{j-1}{K-1}}{\binom dK}
+        -\frac{\binom{j-1}{L-1}}{\binom dL},\qquad
+ s_d=\norm{c_d}_1,\quad D=K+L,\quad a=K-L .
+\end{equation}
+Out-of-range binomial coefficients are zero. A positive coefficient
+means that rank $j$ is likelier to win the larger random subset.
+Sample a rank by absolute coefficient and report $s_d\bar V/2$.
+
+This rule has a simple importance sampling interpretation. Differencing
+the centered estimators of \citet[Appendix~F, after Eq.~15]{sarkar}
+gives $\sum_jc_{d,j}I_j(Y_{(j)}-1/2)/p_j$ for inclusion indicators
+$I_j$ of means $p_j$ \citep[cf.][Eq.~6]{ht}. Draw just one rank
+with probabilities $|c_{d,j}|/s_d$, omitting zeros, to obtain our
+vote. With distinct scores, $d-1$ auxiliary draws and reward prediction
+$1/2$, differencing pooled BoN-DR \citep[Eqs.~7--10]{boNdr} on the
+same slate uses a uniform logged rank $J$. The outcome is
+$d\,c_{d,J}(Y_{(J)}-1/2)$, with second moment $d\norm{c_d}_2^2/4$
+compared with $s_d^2/4$ when we choose the rank.
+
+\subsection{One depth or several?}
+\begin{theorem}[A common depth]\label{thm:depth}
+For $d\ge K$, $\mathcal D_d(e)=e s_d$ for all sufficiently small
+$e\ge0$. The estimator $s_d\bar V/2$ is unbiased with variance
+$(s_d^2/4-\Delta^2)/n$. Its worst-case variance is minimal among
+all unbiased one-label rank procedures at that depth, and $d s_d^2$
+is uniquely minimized at $d=D$.
+\end{theorem}
+
+The top two coefficients explain the optimum. The winner has mass $a/d$
+and the runner-up has coefficient $a(d-D)/[d(d-1)]$. Only the
+winner has positive mass for $K\le d\le D$, so $s_d=2a/d$ there.
+Beyond $D$ the second positive term slows the fall in $s_d$.
+Appendix~\ref{sec:asymproof} proves the comparison. Below $K$,
+no uniformly unbiased rule exists because $g$ lies outside the
+rank span, leaving $\mathcal D_d(0)>0$.
+
+\begin{figure}[ht]
+ \centering
+ \includegraphics[width=\linewidth]{figs/objectives.pdf}
+ \caption{\textbf{The best common depth depends on the objective.}
+ For $A_{16}-A_8$ and $4{,}800$ scores, diamonds mark the unique
+ minima over integer depths. The criteria are (a) worst-case standard
+ deviation for unbiased estimators, (b) the margin required for
+ $5\%$ directional error and (c) worst-case root mean squared error
+ for affine estimators. Panels (b) and (c) plot certified upper
+ bounds. Lines connect integer depths, and the axes differ.}
+ \label{fig:objectives}
+\end{figure}
+
+When scores are the binding constraint, $d$ candidates buy one
+vote and each scaled vote has second moment $s_d^2/4$. This explains the product $d s_d^2$ in
+Theorem~\ref{thm:depth}. With finite budgets the integer number of
+votes matters as well.
+
+The best depth depends on the loss (Figure~\ref{fig:objectives}).
+For $A_{16}-A_8$ with $G=4{,}800$ scores and $B=300$ labels, depth
+24 minimizes worst-case variance under unbiasedness. With
+$n=\min(B,\lfloor G/d\rfloor)$ the unique optimum is 25 for the
+$5\%$ testing margin and 26 for affine root mean squared error (RMSE).
+The latter allows bias. All three optima persist without the label cap
+(Appendix~\ref{sec:finite}). The best common depth under squared
+loss for unrestricted estimators remains open at this budget.
+
+\paragraph{Splitting the contrast.}
+Write $g=\sum_d\mathsf B_d z_d$ and use $w_d$ slates at depth
+$d$ per unit of score budget. Set $c=z_d$ in the signed vote of
+Section~\ref{sec:test} and sum the independent sample means weighted
+by $\norm{z_d}_1/2$. The estimate is unbiased. At $f=1/2$ all
+individual votes have variance one. Set
+$b_G=\min(B/G,1)\to b>0$ and define
+\begin{align}
+ C_b&=\inf_{w,z}\left\{\sum_d\frac{\norm{z_d}_1^2}{w_d}
+ \ \bigg|\ \sum_d\mathsf B_d z_d=g,\quad \sum_d d w_d\le1,\quad
+ \sum_d w_d\le b\right\},\label{eq:infinite}\\
+ C_b^{\rm com}&=\min_{d\ge K}\max(d,1/b)\,s_d^2 .\nonumber
+\end{align}
+Use finitely supported rates $w_d\ge0$ and vectors $z_d$. Omit zero
+terms and require $w_d>0$ whenever
+$z_d\ne0$. These constants describe worst-case risk even if we
+drop unbiasedness and let the evaluator learn from previous labels.
+
+\begin{theorem}[The cost of a common depth]\label{thm:asym}
+For fixed $K>L$ as $G\to\infty$, $4G$ times the minimax MSE tends
+to $C_b$ for adaptive one-label rank procedures and to $C_b^{\rm com}$
+if the evaluator must choose one depth before sampling, possibly
+at random. For $K\ge3$ at most three depths suffice to achieve a
+strictly smaller limiting risk constant than $C_b^{\rm com}$.
+For $(K,L)=(2,1)$ the improvement is strict exactly when $b<1/3$.
+\end{theorem}
+
+Start at a best common depth $d$. Moving a little work to a deeper
+slate reduces the total coefficient norm. We can pay for those
+scores by moving mass from two neighboring negative coefficients
+to a single rank on a shorter slate. Indeed
+$b_{d-1,j}=(1-j/d)b_{d,j}+(j/d)b_{d,j+1}$.
+This move preserves the norm. The proof in Appendix~\ref{sec:asymproof}
+also shows how to bound the information obtained at arbitrarily
+large depths. How many depths are needed to attain the optimum
+remains open.
+
+\subsection{A design that fits both budgets}\label{sec:example}
+To compare eight candidates with sixteen, take 104 slates of depth
+15 and 135 of depth 24. Put $N=239$, $r=104/N$ and $\tau=2r/3$.
+Let $v$ put probabilities $1/10$ and $9/10$ on ascending ranks 11
+and 13 among 15 candidates. Applying $v$ to a uniform 15-subset
+of 24 selects a rank with law $w$. Use
+\begin{equation}\label{eq:two}
+ z_{15}=-\tau v,\qquad z_{24}=c_{24}+\tau w,\qquad
+ w_j=\sum_{i=1}^{15}v_i
+ \frac{\binom{j-1}{i-1}\binom{24-j}{15-i}}{\binom{24}{15}} .
+\end{equation}
+The short slate supplies part of the negative mass. Since
+$\mathsf B_{24}w=\mathsf B_{15}v$, the two changes cancel in
+expectation. The norms are proportional to the numbers of slates,
+so all votes have the same weight. At depth $d$ use the signed
+vote with $c=z_d$ as above.
+
+\begin{theorem}[Finite separation]\label{thm:two}
+With 4,800 scores, $\sum_i V_i/717$ is unbiased for $A_{16}-A_8$
+with worst-case variance $1/2151$. Shrinkage by
+$\lambda=\sqrt N/(1+\sqrt N)$ gives worst-case RMSE
+$1/[3(1+\sqrt N)]$, or $2.02516$ percentage points to five decimals.
+At a gap of $3.535$ points, majority has worst-case error below $5\%$.
+
+Any rank procedure that chooses a common depth once before
+collection, possibly at random, has worst-case RMSE at least
+$2.06164$ points and worst-case directional error above $5\%$
+even at a separation of $3.624$ points. Both lower bounds allow
+adaptive ranks, arbitrary decisions and one label per slate with
+no cap on the total number of labels.
+\end{theorem}
+
+A hard pair chosen after observing the depth would give no such
+guarantee against randomization. Appendix~\ref{sec:sep} uses a
+single prior across depths for each loss. For testing, an unknown
+offset cancels in the contrast but obscures the signal at any
+individual rank.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Certified designs for $A_{16}-A_8$.}
+Upper bounds in percentage points. Margin is sufficient for at
+most $5\%$ directional error. A dash leaves that objective open.
+The equal-weight designs use a majority for direction and a shrunk
+vote mean for estimation.}
+\label{tab:plan}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Sampling plan & Scores & Labels & Worst RMSE & Margin\\
+\midrule
+Depth 25, testing & 4,800 &192&---&3.85667\\
+Depth 26, affine estimation & 4,784 &184&2.16310&---\\
+Depths 15 and 24 & 4,800 &239&2.02516&3.535\\
+Third-highest ranks and winner & 4,784 &246&1.99788&3.490\\
+Eight optimized depths & 4,800 &239&1.91961&---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:plan} gives two more ways to spend the budget.
+For general $K,L$ the negative part at depth $D$ can be supplied
+entirely by third-highest ranks from depths $L+2$ through $D$.
+Here that rule gives 246 equal votes (Appendix~\ref{sec:third}).
+For estimation alone, take $19,94,26,73,22,1,3,1$ slates at depths
+$7,13,23,27,28,44,48,72$, respectively. The resulting RMSE bound
+of $1.91961$ points is within $0.43\%$ of the affine lower bound
+of $1.91147$ and within $7.5\%$ of the unrestricted lower bound of
+$1.78570$ from \eqref{eq:gaussprice}. The latter allows adaptive
+depths and ranks (Appendix~\ref{sec:finite}).
+
+\section{When is measuring the change worthwhile?}\label{sec:data}
+For $A_{16}-A_8$ under the caps of Section~\ref{sec:example}, we use
+the 95 multiple-choice and 24 code configurations of
+Section~\ref{sec:witness} and 16 Qwen3 systems that sample an answer
+letter on ARC-Challenge or OpenBookQA \citep{qwen,arc,openbook}.
+We integrate over finite populations (Appendix~\ref{sec:protocol}).
+The comparisons are exploratory and configurations share data.
+
+\paragraph{What if we also retain ties?}
+Using ranks alone, both mixed estimates with 239 labels beat
+the depth-26 affine estimate with 184 labels in all 135 cases.
+Merging ties reverses both comparisons on all 40 code and
+categorical configurations (Figure~\ref{fig:transfer}).
+Let $u_i$ be the sum of the rank coefficients in tied block $i$ and
+$S=\sum_i|u_i|$. Draw block $i$ with probability $|u_i|/S$, label
+a uniform member and return $S\sgn(u_i)(Y-1/2)$. At $S=0$ return
+zero without a query. Average within depth and apply the original
+multipliers. Merging preserves the mean and can only reduce the
+second moment. Opposite weights on different slates cannot cancel.
+
+\begin{figure}[b]
+ \centering
+ \includegraphics[width=\linewidth]{figs/transfer.pdf}
+ \caption{\textbf{Revealing ties can reverse the comparison.}
+ Each point is the mean squared error averaged over configurations
+ in one domain. Open circles use ranks alone. Filled circles merge
+ tied coefficients within each slate. Diamonds add the correction
+ in \eqref{eq:omit} to the shrunk two-depth estimate. Squares
+ predict zero change. The horizontal axes use different logarithmic
+ ranges. Lower values indicate smaller errors.}
+ \label{fig:transfer}
+\end{figure}
+
+We can also move mass between depths before merging. At depth 15 discard
+terms of $-\tau v$ in \eqref{eq:two} tied with the winner. At depth
+24 subtract the expected discarded magnitude from each block,
+averaging over uniform 15-subsets. A block of size $t$ above $\ell$
+strictly lower scores loses
+\begin{equation}\label{eq:omit}
+ \tau\sum_{k=1}^{15}\left(\sum_{i=16-k}^{15}v_i\right)
+ \frac{\binom tk\binom{\ell}{15-k}}{\binom{24}{15}} .
+\end{equation}
+The fraction is the probability that the subset maximum occurs $k$ times in this block.
+The transfer preserves the mean but can increase variance.
+After merging, sampling and applying $\lambda$, the adjusted rule uses
+$231.6$, $47.6$ and $12.5$ labels on average in domain order.
+Theorem~\ref{thm:two} gives RMSE and testing guarantees for the original votes.
+For the adjusted estimate, Proposition~10 of the extended version bounds
+worst-case RMSE by $2.05434$ points. Appendix~\ref{sec:protocol} shows why the bounds differ.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{The cost of protecting against large changes.}
+Mean squared error in units of $10^{-5}$, averaged over configurations.
+All sampling rules merge ties. Direct 24 uses \eqref{eq:c}.
+Both two-depth rules use \eqref{eq:two}. Only Adjusted adds \eqref{eq:omit}.
+The last three rows have identical bias.}
+\label{tab:shrink}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Estimate & Multiple choice (95) & Code (24) & Categorical (16)\\
+\midrule
+Zero change &24.671&5.122&2.267\\
+Affine 26 &38.966&5.135&1.404\\
+Adjusted, multiplier $\lambda$ &29.659&4.758&1.321\\
+\midrule
+Direct 24, multiplier $1/2$ &17.624&2.692&0.949\\
+Two depths, multiplier $1/2$ &15.159&8.188&6.238\\
+Adjusted, multiplier $1/2$ &14.547&2.624&0.939\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The baseline matters.}
+The adjusted estimate beats merged depth 26 in 134 of 135 cases
+but beats predicting zero in only 43. Even half the direct depth-24
+estimate has smaller mean MSE in every domain than the adjusted
+rule at its prescribed multiplier (Table~\ref{tab:shrink}).
+Halving an unbiased estimate gives MSE $(\Var(\widehat\Delta)+\Delta^2)/4$.
+At this common multiplier, mixing depths with tie merging alone
+beats direct depth 24 only on multiple choice. With the additional
+transfer \eqref{eq:omit}, mean MSE falls below direct depth 24 by
+$17.46\%$, $2.53\%$ and $1.05\%$, respectively.
+Halving is an exploratory control.
+At $|\Delta|=0.25$ it introduces 12.5 points of absolute bias.
+
+\paragraph{Deciding whether to switch.}
+The largest absolute changes by domain are $3.505$, $1.834$ and $1.008$
+percentage points, respectively. None reaches the $3.535$-point
+margin sufficient for 239 votes. An individual system can still
+have error below $5\%$ at a smaller margin. With no switching cost, always increasing the
+budget has lower mean regret in each domain than the 239-vote
+majority. If switching costs half an accuracy point, the comparison
+changes. On code, always increasing loses $0.2116$ points on
+average and always staying at eight loses $0.1956$. Switching when
+the unshrunk two-depth estimate exceeds the charge, with fair ties,
+reduces this to $0.1493$ points.
+
+\section{Discussion}
+A ranking that is too short to identify a gain on its own can
+still help measure it. The key is to decide which part of the
+contrast that ranking should estimate. For $A_{16}-A_8$ the
+depth-15 slates carry only negative coefficients. A label at rank 11 or 13
+estimates one of these terms at lower cost. Slates of depth 24
+supply the winner and the remaining terms.
+
+\paragraph{When the label budget dominates.}
+The positive limiting ratio in Theorem~\ref{thm:asym} matters.
+If $B\ge1$ and $d=\lfloor G/B\rfloor\ge K$, the unrestricted and
+common-depth minimax risks satisfy
+\[
+ \frac{\norm g_1}{2(1+\sqrt B)}
+ \le\sqrt{\mathcal R_G}\le\sqrt{\mathcal R_G^{\rm com}}
+ \le\frac{s_d}{2(1+\sqrt B)}.
+\]
+On the submodel $2f-1=t\sgn g$, independent random flips allow
+$B$ signs of mean $t$ to simulate every transcript. Put a symmetric
+beta prior with both parameters $\sqrt B/2$ on $(1+t)/2$.
+The posterior mean of $t$ is the sign sum divided by $B+\sqrt B$,
+with constant risk $1/(1+\sqrt B)^2$. Rescaling gives the lower
+bound. Applying the same shrinkage to direct depth-$d$ votes gives
+the upper bound. Since $s_d\to\norm g_1$ (Appendix~\ref{sec:asymproof}),
+the relative advantage of mixing vanishes for fixed $K,L$ when
+$B/G\to0$, even for fixed $B$.
+
+\paragraph{Choosing an evaluation.}
+The design guarantees assume one label per independent slate
+and access to its order. Calibrated score percentiles, linked visits
+to a question and multiple labels per slate can supply additional
+information. The observed comparisons also depend on the candidate
+pools and legal answer sets. For a deployment decision, the relevant
+benchmark is the loss of the action we would take without an
+evaluation.
+\clearpage
+
+\begin{thebibliography}{99}
+\small\interlinepenalty=10000
+\setlength{\itemsep}{1.6pt}
+\bibitem[Abdaljalil et~al.(2026)]{discrete}
+S.~Abdaljalil, E.~Serpedin, and H.~Kurban.
+Best-of-$N$ selection with discrete judges: Exact analysis and rubric design.
+\href{https://arxiv.org/abs/2612.10757v1}{arXiv:2612.10757v1}, 2026.
+\bibitem[Abel et~al.(2025)]{abelmulti}
+U.~Abel, A.~M.~Acu, M.~Heilmann, and I.~Ra\c{s}a.
+A representation for the integral kernel of the composition of multivariate Bernstein--Durrmeyer operators.
+\href{https://arxiv.org/abs/2512.17297v1}{arXiv:2512.17297v1}, 2025.
+\bibitem[Abel et~al.(2026)]{abelkernel}
+U.~Abel, A.~M.~Acu, M.~Heilmann, and I.~Ra\c{s}a.
+\href{https://doi.org/10.1016/j.jmaa.2025.130052}{Kernels for composition of positive linear operators}.
+\emph{Journal of Mathematical Analysis and Applications}, 555(2):130052, 2026.
+\bibitem[Austin et~al.(2021)]{mbpp}
+J.~Austin, A.~Odena, M.~Nye, et~al. Program synthesis with large language models.
+\href{https://arxiv.org/abs/2108.07732v1}{arXiv:2108.07732v1}, 2021.
+\bibitem[Beirami et~al.(2025)]{beirami}
+A.~Beirami, A.~Agarwal, J.~Berant, A.~D'Amour, J.~Eisenstein, C.~Nagpal, and A.~T.~Suresh.
+\href{https://proceedings.mlr.press/v267/beirami25a.html}{Theoretical guarantees on the best-of-$n$ alignment policy}.
+In \emph{ICML}, PMLR 267:3580--3602, 2025.
+\bibitem[Bielakova(2026)]{bielakova}
+T.~Bielakova. Anytime-valid LLM evaluation with cost-aware adaptive generation depth.
+\href{https://arxiv.org/abs/2612.17256v1}{arXiv:2612.17256v1}, 2026.
+\bibitem[Blackwell(1953)]{blackwell}
+D.~Blackwell. \href{https://doi.org/10.1214/aoms/1177729032}{Equivalent comparisons of experiments}.
+\emph{The Annals of Mathematical Statistics}, 24(2):265--272, 1953.
+\bibitem[Chen et~al.(2021)]{humaneval}
+M.~Chen, J.~Tworek, H.~Jun, et~al. Evaluating large language models trained on code.
+\href{https://arxiv.org/abs/2107.03374v2}{arXiv:2107.03374v2}, 2021.
+\bibitem[Clark et~al.(2018)]{arc}
+P.~Clark, I.~Cowhey, O.~Etzioni, T.~Khot, A.~Sabharwal, C.~Schoenick,
+and O.~Tafjord. Think you have solved question answering? Try ARC,
+the AI2 Reasoning Challenge.
+\href{https://arxiv.org/abs/1803.05457v1}{arXiv:1803.05457v1}, 2018.
+\bibitem[Cobbe et~al.(2021)]{cobbe}
+K.~Cobbe, V.~Kosaraju, M.~Bavarian, M.~Chen, H.~Jun, L.~Kaiser, M.~Plappert,
+J.~Tworek, J.~Hilton, R.~Nakano, C.~Hesse, and J.~Schulman.
+Training verifiers to solve math word problems.
+\href{https://arxiv.org/abs/2110.14168v2}{arXiv:2110.14168v2}, 2021.
+\bibitem[Donoho(1994)]{donoho}
+D.~L.~Donoho. \href{https://doi.org/10.1214/aos/1176325367}{Statistical estimation and optimal recovery}.
+\emph{The Annals of Statistics}, 22(1):238--270, 1994.
+\bibitem[Donoho et~al.(1990)]{dlm}
+D.~L.~Donoho, R.~C.~Liu, and B.~MacGibbon.
+\href{https://doi.org/10.1214/aos/1176347758}{Minimax risk over hyperrectangles, and implications}.
+\emph{The Annals of Statistics}, 18(3):1416--1437, 1990.
+\bibitem[Douglas et~al.(2026)]{logging}
+C.~Douglas, J.~Persson, and F.~Provost. Logging policy design for off-policy evaluation.
+\href{https://arxiv.org/abs/2605.15108v2}{arXiv:2605.15108v2}, 2026.
+\bibitem[Elfving(1952)]{elfving}
+G.~Elfving. \href{https://doi.org/10.1214/aoms/1177729442}{Optimum allocation in linear regression theory}.
+\emph{The Annals of Mathematical Statistics}, 23(2):255--262, 1952.
+\bibitem[Gao et~al.(2023)]{gao}
+L.~Gao, J.~Schulman, and J.~Hilton.
+\href{https://proceedings.mlr.press/v202/gao23h.html}{Scaling laws for reward model overoptimization}.
+In \emph{ICML}, PMLR 202:10835--10866, 2023.
+\bibitem[Gill and Levit(1995)]{gill}
+R.~D.~Gill and B.~Y.~Levit.
+\href{https://doi.org/10.2307/3318681}{Applications of the van Trees inequality: A Bayesian Cram\'er--Rao bound}.
+\emph{Bernoulli}, 1(1--2):59--79, 1995.
+\bibitem[Gourdin et~al.(1994)]{gourdin}
+E.~Gourdin, B.~Jaumard, and B.~MacGibbon.
+\href{https://doi.org/10.1137/0915002}{Global optimization decomposition methods for bounded parameter minimax risk evaluation}.
+\emph{SIAM Journal on Scientific Computing}, 15(1):16--35, 1994.
+\bibitem[Gui et~al.(2026)]{gui}
+C.~Gui, Y.~Shao, L.~Li, J.~Guo, and M.~Wang.
+Whether or where? Tail calibration signals finite-budget reward hacking in best-of-$N$ selection.
+\href{https://arxiv.org/abs/2610.34375v1}{arXiv:2610.34375v1}, 2026.
+\bibitem[Hendrycks et~al.(2021a)]{mmlu}
+D.~Hendrycks, C.~Burns, S.~Basart, A.~Zou, M.~Mazeika, D.~Song, and J.~Steinhardt.
+\href{https://arxiv.org/abs/2009.03300v3}{Measuring massive multitask language understanding}.
+In \emph{ICLR}, 2021a.
+\bibitem[Hoeffding(1956)]{hoeffding}
+W.~Hoeffding. \href{https://doi.org/10.1214/aoms/1177728178}{On the distribution of the number of successes in independent trials}.
+\emph{The Annals of Mathematical Statistics}, 27(3):713--721, 1956.
+\bibitem[Horvitz and Thompson(1952)]{ht}
+D.~G.~Horvitz and D.~J.~Thompson.
+\href{https://doi.org/10.1080/01621459.1952.10483446}{A generalization of sampling without replacement from a finite universe}.
+\emph{Journal of the American Statistical Association}, 47(260):663--685, 1952.
+\bibitem[Jain et~al.(2025)]{livecode}
+N.~Jain, K.~Han, A.~Gu, W.-D.~Li, F.~Yan, T.~Zhang, S.~I.~Wang, A.~Solar-Lezama, K.~Sen, and I.~Stoica.
+\href{https://proceedings.iclr.cc/paper_files/paper/2025/hash/94074dd5a072d28ff75a76dabed43767-Abstract-Conference.html}{LiveCodeBench: Holistic and contamination free evaluation of large language models for code}.
+In \emph{ICLR}, pp.~58791--58831, 2025.
+\bibitem[Jakobsen(2015)]{jakobsen}
+S.~K.~Jakobsen. A numbers-on-foreheads game.
+\href{https://arxiv.org/abs/1502.02849v2}{arXiv:1502.02849v2}, 2015.
+\bibitem[Kazdan et~al.(2025)]{kazdan}
+J.~Kazdan, C.~Sullivan, R.~Schaeffer, Y.~Allouah, K.~Yu, N.~Levi, and S.~Koyejo.
+Efficient prediction of pass@$k$ scaling in large language models.
+\href{https://arxiv.org/abs/2510.05197v2}{arXiv:2510.05197v2}, 2025 (revised 2026).
+\bibitem[Khalaf et~al.(2025)]{khalaf}
+H.~Khalaf, C.~Mayrink Verdun, A.~Oesterling, H.~Lakkaraju, and F.~du Pin Calmon.
+\href{https://proceedings.neurips.cc/paper_files/paper/2025/hash/590a0cc0306c1c63e2d66a51a407718f-Abstract-Conference.html}{Inference-time reward hacking in large language models}.
+In \emph{NeurIPS}, pp.~61720--61760, 2025.
+\bibitem[Liu et~al.(2023)]{evalplus}
+J.~Liu, C.~S.~Xia, Y.~Wang, and L.~Zhang.
+\href{https://proceedings.neurips.cc/paper_files/paper/2023/hash/43e9d647ccd3e4b7b5baab53f0368686-Abstract-Conference.html}{Is your code generated by ChatGPT really correct? Rigorous evaluation of large language models for code generation}.
+In \emph{NeurIPS}, pp.~21558--21572, 2023.
+\bibitem[Llama Team(2024)]{llama}
+Llama Team, AI at Meta. The Llama 3 herd of models.
+\href{https://arxiv.org/abs/2407.21783v3}{arXiv:2407.21783v3}, 2024.
+\bibitem[Ma et~al.(2025)]{ma}
+Z.~Ma, X.~Zhang, J.~Zhang, J.~Yu, S.~Luo, and J.~Tang.
+\href{https://aclanthology.org/2025.acl-long.343/}{Dynamic scaling of unit tests for code reward modeling}.
+In \emph{ACL}, pp.~6917--6935, 2025.
+\bibitem[Mihaylov et~al.(2018)]{openbook}
+T.~Mihaylov, P.~Clark, T.~Khot, and A.~Sabharwal.
+\href{https://aclanthology.org/D18-1260/}{Can a suit of armor conduct electricity? A new dataset for open book question answering}.
+In \emph{EMNLP}, pp.~2381--2391, 2018.
+\bibitem[Nakatsukasa and Townsend(2021)]{nakatsukasa}
+Y.~Nakatsukasa and A.~Townsend.
+\href{https://doi.org/10.1137/19M1242860}{Error localization of best $L_1$ polynomial approximants}.
+\emph{SIAM Journal on Numerical Analysis}, 59(1):314--333, 2021.
+\bibitem[Polyanskiy and Wu(2026)]{polyanskiy}
+Y.~Polyanskiy and Y.~Wu.
+\href{https://doi.org/10.1214/25-AOS2498}{Dualizing Le Cam's method for functional estimation I: General theory}.
+\emph{The Annals of Statistics}, 54(1):1--24, 2026.
+Earlier version, \href{https://arxiv.org/abs/1902.05616v2}{arXiv:1902.05616v2}, 2021.
+\bibitem[Qwen Team(2025)]{qwen}
+Qwen Team. Qwen3 technical report.
+\href{https://arxiv.org/abs/2505.09388v1}{arXiv:2505.09388v1}, 2025.
+\bibitem[Rein et~al.(2024)]{gpqa}
+D.~Rein, B.~L.~Hou, A.~Cooper Stickland, J.~Petty, R.~Y.~Pang,
+J.~Dirani, J.~Michael, and S.~R.~Bowman.
+GPQA: A graduate-level Google-proof Q\&A benchmark.
+In \href{https://openreview.net/forum?id=Ti67584b98}{\emph{COLM}}, 2024.
+\href{https://arxiv.org/abs/2311.12022v1}{arXiv:2311.12022v1}.
+\bibitem[Saad-Falcon et~al.(2025)]{weaver}
+J.~Saad-Falcon, E.~K.~Buchanan, M.~F.~Chen, T.-H.~Huang, B.~McLaughlin,
+T.~Bhathal, S.~Zhu, B.~Athiwaratkun, F.~Sala, S.~Linderman,
+A.~Mirhoseini, and C.~R\'e.
+\href{https://proceedings.neurips.cc/paper_files/paper/2025/hash/715f48023c26ad210321a4c0da67f27c-Abstract-Conference.html}{Weaver: Shrinking the generation-verification gap with weak verifiers}.
+In \emph{NeurIPS}, pp.~87575--87619, 2025.
+Revised version, \href{https://arxiv.org/abs/2506.18203v3}{arXiv:2506.18203v3}, 2026.
+\bibitem[Sarkar and Baichoo(2026)]{sarkar}
+S.~(N.)~Sarkar and S.~Baichoo.
+Cheap to draw, expensive to trust: Certifying test-time scaling curves.
+\href{https://arxiv.org/abs/2609.40190v1}{arXiv:2609.40190v1}, 2026.
+\bibitem[Schweisthal et~al.(2026)]{boNdr}
+J.~Schweisthal, Y.~Wang, A.~Deviyani, S.~Feuerriegel, and D.~Frauen.
+Efficient best-of-$N$ policy evaluation for inference-time alignment.
+\href{https://arxiv.org/abs/2610.09250v1}{arXiv:2610.09250v1}, 2026.
+\bibitem[Singh and Singh(2026)]{singh}
+Pranav Singh and Prashant Singh.
+What fixed-rollout pass@$k$ evaluations can identify.
+\href{https://arxiv.org/abs/2609.09245v1}{arXiv:2609.09245v1}, 2026.
+\bibitem[Sion(1958)]{sion}
+M.~Sion. \href{https://doi.org/10.2140/pjm.1958.8.171}{On general minimax theorems}.
+\emph{Pacific Journal of Mathematics}, 8(1):171--176, 1958.
+\bibitem[Uhrig(2007)]{uhrig}
+G.~S.~Uhrig.
+\href{https://doi.org/10.1103/PhysRevLett.98.100504}{Keeping a quantum bit alive by optimized $\pi$-pulse sequences}.
+\emph{Physical Review Letters}, 98:100504, 2007. \href{https://arxiv.org/abs/quant-ph/0609203v2}{arXiv:quant-ph/0609203v2}.
+\bibitem[Wang et~al.(2024)]{mmlupro}
+Y.~Wang, X.~Ma, G.~Zhang, et~al.
+\href{https://proceedings.neurips.cc/paper_files/paper/2024/hash/ad236edc564f3e3156e1b2feafb99a24-Abstract-Datasets_and_Benchmarks_Track.html}{MMLU-Pro: A more robust and challenging multi-task language understanding benchmark}.
+In \emph{NeurIPS}, pp.~95266--95290, 2024.
+\bibitem[Yang and Liu(2008)]{yangliu}
+W.~Yang and R.-B.~Liu.
+\href{https://doi.org/10.1103/PhysRevLett.101.180403}{Universality of Uhrig dynamical decoupling for suppressing qubit pure dephasing and relaxation}.
+\emph{Physical Review Letters}, 101:180403, 2008. \href{https://arxiv.org/abs/0807.4058v1}{arXiv:0807.4058v1}.
+\bibitem[Yano et~al.(2026)]{yano}
+T.~Yano, Y.~Ishibashi, and M.~Oyamada.
+Tail competition explains scaling in best-of-$N$ sampling for verifiable problems.
+\href{https://arxiv.org/abs/2610.19362v1}{arXiv:2610.19362v1}, 2026.
+\bibitem[Zhang et~al.(2026a)]{zhang}
+J.~Zhang, X.~Wen, and Y.~Chen.
+Statistical limits and adaptive estimation of pass@$N$.
+\href{https://arxiv.org/abs/2612.08876v1}{arXiv:2612.08876v1}, 2026a.
+\bibitem[Zhang et~al.(2026b)]{audit}
+Z.~Zhang, Y.~Huang, W.~Wu, P.~Xie, and A.~Alanwar.
+Detection is not protection: What public audits certify after LLM reranking.
+\href{https://arxiv.org/abs/2612.11532v1}{arXiv:2612.11532v1}, 2026b.
+\end{thebibliography}
+
+\appendix
+\section{Why the short words agree}\label{sec:cancel}
+
+\paragraph{Ordered cancellation.}
+The $x_j$ in Theorem~\ref{thm:width} are the pulse locations in
+\citet[preprint, Eq.~12]{uhrig} read backwards. Integrating out the
+unmarked variables in \eqref{eq:cancel} gives $t^k/k!$ for a gap of
+length $t$ containing $k$ such variables, including the outer gaps.
+With $s=|J|$ odd, the remaining polynomial has degree at most $r-s$,
+so \citet[preprint, Eq.~10]{yangliu} applies since $s+(r-s)\le m$.
+
+For a direct proof put $d=m+1$ and $u=(1-\cos\theta)/2$. Up to a
+global sign, $h_m$ becomes $\sgn\sin(d\theta)$. Its Fej\'er sums
+are bounded by one, converge almost everywhere and have only sine
+frequencies that are odd multiples of $d$. By dominated convergence
+we can use any such finite sum in the integral. Integrate from
+zero to the next endpoint, including $\sin(\theta)/2$ at each step.
+After $j$ steps the terms are cosines for an even number of marks
+and sines for an odd number. The frequencies are $ad+b$ with $a$
+of the same parity as the number of marks and $|b|\le j$. Indeed
+the Jacobian shifts $b$ by one and a mark changes $a$ by an odd
+integer. Product-to-sum gives a sine integrand in the new even case
+and a cosine integrand in the new odd case. The latter has no
+constant term since $|b|\le m<d$. Integration therefore preserves
+the claimed form, including possible constants in the even case.
+At the final endpoint $\pi$ all surviving sines vanish.
+
+For stable evaluation expand $\cos^{2K}(\theta/2)$ in exponentials
+and sum with alternating signs over $\theta=j\pi/d$, $0\le j<2d$.
+Only frequencies congruent to $d$ modulo $2d$ survive. This gives
+$W_{m,K}=4d\,4^{-K}\sum_{\ell\ge1\ {\rm odd}}\binom{2K}{K-\ell d}$.
+
+\paragraph{The finite populations in Figure~\ref{fig:witness}.}
+Process tied score groups from high to low. Initialize $C(\varnothing)=1$
+with all other word counts zero. Upon adding a group containing
+$z_0$ incorrect and $z_1$ correct positions, update each length-$k$
+word $w$ simultaneously by
+\[
+ C_{\rm new}(w)=\sum_{j=0}^k\binom kj z_1^{s_j}z_0^{j-s_j}C(w_{j+1:k}),
+ \qquad s_j=\sum_{i=1}^j w_i .
+\]
+Choose the $j$ draws in the new group. They occupy the lowest ranks
+and remain iid within the tie after random ordering. Divide the
+final counts by $100^k$, using $0^0=1$. A permutation preserves the total for each
+number of ones, leaving $256-9=247$ constraints at $k=8$.
+
+For the pooled search, columns of $A$ are count differences from the
+reference after deleting one coordinate per total. A column is one
+score permutation of one row. As in \citet[Sec.~2]{audit}, a linear
+program optimizes the later accuracy subject to $Au=0$, $u\ge0$ and
+conditional masses summing to at most one per row. Unused mass keeps the
+reference. For a rounded solution $\tilde u$, choose 247 active columns
+$C$ and a rational matrix $R$ with $\norm{I-RC}_\infty<1/2$ (induced
+norm). Then $Cz=-A\tilde u$ has a solution with
+$\norm z_\infty\le\eta=2\norm{RA\tilde u}_\infty$. Check slack of
+$\eta$ per selected entry and per such entry in its row budget.
+With $Q$ rows, the effect on $A_{64}$ is at most $247\eta/Q$, below
+$2\times10^{-13}$ for the GPQA example. This certifies an exact
+solution near the stored dyadic weights.
+
+For two fixed assignments with word laws $P_q,P'_q$ on each of $Q$
+uniform rows, the affinity for one row and word is
+$\rho=Q^{-1}\sum_{q,w}\sqrt{P_q(w)P'_q(w)}$. For $n$ independent
+records it becomes $\rho^n$. Applying Cauchy--Schwarz to the
+difference of square roots times their sum bounds total variation
+by $\sqrt{1-\rho^{2n}}$. Thus equal-prior error is at least
+$(1-\sqrt{1-\rho^{2n}})/2$. The certificates check signs with
+integers and round affinities down.
+
+\section{Proof of Theorem~\ref{thm:affine} and the price bounds}\label{sec:affineproof}
+Work in units of $T=2\Delta$. The coordinates $T(h)$ and
+$\mathsf B_d^*h=(\ip{b_{d,j}}h)_j$ range over a compact convex set.
+Write $Z(h)=1+\sum n_d I(e_d(h))$. If any $e_d=1$, strict positivity
+of the rank densities inside $(0,1)$ forces $h$ to be constant
+a.e., so $T=0$. The bound $0\le T^2/Z\le T^2$ gives continuity of
+the extension by zero, even as counts vary.
+
+\paragraph{Lower bound.}
+Give profiles $(1\pm h)/2$ equal probabilities. Condition on the
+design, including all ranks. The signs $X_i=2Y_i-1$ are independent
+under either profile with means $\pm x_i$, $|x_i|\le e_{d_i}(h)$.
+An affine estimate $a_0+w^\top X$ has average squared loss
+\[
+ a_0^2+(T(h)-w^\top x)^2+\sum_iw_i^2(1-x_i^2)
+ \ge\frac{T(h)^2}{1+\sum_i I(|x_i|)}\ge\frac{T(h)^2}{Z(h)}.
+\]
+The first inequality minimizes the quadratic. Averaging over
+the design preserves both bounds.
+
+\paragraph{Finding the signed coefficients.}
+Choose $h_*$ maximizing $T(h)/\sqrt{Z(h)}$, put $T_*=T(h_*)>0$,
+$Z=Z(h_*)$, $e_d=e_d(h_*)$ and define
+\[
+ \lambda_d=1-e_d^2,\qquad S_d=\frac{T_* n_d e_d}{Z\lambda_d^2}.
+\]
+We claim there are vectors $z_d$ such that
+\begin{equation}\label{eq:support}
+ \norm{z_d}_1=S_d,\qquad
+ \ip{\mathsf B_d z_d}{h_*}=S_d e_d,\qquad
+ R:=\left\|g-\sum_d\mathsf B_d z_d\right\|_1
+     =T_*-\sum_d S_d e_d .
+\end{equation}
+To prove the claim, observe that $h_*$ also maximizes
+$T(h)-T_*\sqrt{Z(h)/Z}$, with maximum zero. At depth $d$ several
+ranks may tie for the largest absolute moment. Let $C_d$ be the
+convex hull of the signed coordinate vectors attaining $e_d$ on
+$\mathsf B_d^*h_*$. The derivative of $e_d$ toward $h$ is the
+maximum of $\ip{\mathsf B_d v}{h-h_*}$ over $v\in C_d$.
+Since $I'(e)=2e/(1-e^2)^2$, the first-order condition is
+\[
+ \max_h\min_{v_d\in C_d}
+ \left\langle g-\sum_d S_d\mathsf B_d v_d,\ h-h_*\right\rangle
+ \le0 .
+\]
+Bilinear minimax interchanges the maximum and minimum. We can
+therefore choose one set of $v_d$ for which $h_*$ maximizes the
+pairing with the residual over the whole profile ball. Its value
+is the $L^1$ norm of that residual. Set $z_d=S_dv_d$. If $e_d>0$,
+active signs at a given rank cannot cancel, so $\norm{v_d}_1=1$.
+If $e_d=0$, $S_d=0$. This proves \eqref{eq:support}.
+
+\paragraph{Attainment.}
+Draw independent signed votes from each nonzero vector $z_d$.
+The residual contributes at most $R$ to the absolute bias for $T$.
+Shrinkage by $\lambda_d$ contributes at most $e_d^2S_d u_d$, where
+$u_d=|\E V_d|$. Thus the MSE of $\sum_d\lambda_d S_d\bar V_d$ is
+at most
+\[
+ Q(u)=\left(R+\sum_d e_d^2 S_d u_d\right)^2+
+ \sum_d\frac{\lambda_d^2 S_d^2}{n_d}(1-u_d^2).
+\]
+At $u=e$ the term inside the square equals
+$T_*-\sum_d\lambda_d S_de_d=T_*/Z$. Hence $Q(e)=T_*^2/Z$ and the
+gradient vanishes there. To see that this is a global maximum,
+apply Cauchy--Schwarz in any direction $w$ and use \eqref{eq:support}.
+\[
+ \left(\sum_d e_d^2 S_d w_d\right)^2\le
+ \left(\sum_d n_d I(e_d)^2\right)
+ \left(\sum_d\lambda_d^2 S_d^2 w_d^2/n_d\right),\qquad
+ R=\frac{T_*}Z\left(1-\sum_d n_d I(e_d)^2\right)\ge0 .
+\]
+The second identity bounds the first factor on the right by one.
+Thus the negative variance term offsets the quadratic part of the
+squared bias in every direction. This proves concavity. Dividing by
+four gives \eqref{eq:mixrisk}.
+
+\paragraph{One depth.}
+For fixed $d$, use $e=e_d(h)$ to bound $T(h)$ above by
+$\mathcal D_d(e)$. Conversely a dual maximizer at any $e$ attains
+this numerator with $e_d(h)\le e$. This proves \eqref{eq:affine}
+since $1/(1+nI(e))=(1-e^2)/(1+(n-1)e^2)$.
+For the maximizing $h_*$ chosen above, \eqref{eq:support} gives
+$R+eS_d=T(h_*)$ at $e=e_d(h_*)$. Thus $z_d$ minimizes
+\eqref{eq:design} and the stated shrinkage attains the bound.
+
+\paragraph{Fractional schedules.}
+Restrict to $T\ge0$ by symmetry. The square root of the objective
+before division by four is $T/\sqrt Z$. It is quasiconvex in
+$\mathbf n$ and quasiconcave in $h$. Indeed $\sqrt Z$ is the
+Euclidean norm of a vector with entries $1$ and
+$\sqrt{n_d}e_d/\sqrt{1-e_d^2}$, convex nonnegative functions of
+the moment vector wherever finite. Thus on any positive superlevel
+set we have a linear function dominating a convex one times a
+positive constant. The zero superlevel set is the entire domain.
+The minimax theorem of \citet[Theorem~3.4]{sion} thus applies to
+the two compact convex sets. At a fixed $h$ with $T>0$ maximize
+$\sum n_d I(e_d)$ under the two caps. Linear programming duality
+gives the minimum of $G\alpha+B\beta$ under the constraints of
+\eqref{eq:price}. This proves the formula. A maximizing moment
+vector exists by compactness and continuity of the minimized ratio.
+The associated price program has an optimum.
+
+\paragraph{Random and adaptive schedules.}
+Fix any feasible triple in \eqref{eq:price}. On every realized
+schedule, $\sum_i I(e_{d_i}(h))\le G\alpha+B\beta$, summing over
+queried slates. If the design is fixed by external randomization,
+condition on it and apply the same symmetric prior as above.
+
+For an adaptive design use $(1+th)/2$ with $|t|\le1$. Conditional
+on the past and the choice of depth $d$ and rank $j$, the next sign
+has mean $t\ip{b_{d,j}}h$. The slate closes at that query, so the
+evaluator obtains no further comparisons involving this sign.
+Lemma~\ref{lem:coin} with $z=G\alpha+B\beta$ gives MSE at least
+$M(\sqrt z)$ for estimating $t$. Rescale to $\Delta=tT(h)/2$ and
+take the supremum over feasible triples to obtain \eqref{eq:gaussprice}.
+With fixed counts use $z=\sum n_d I(e_d(h))$ instead, then maximize
+over $h$ to obtain the comparison with $\mathcal A(\mathbf n)$.
+
+\paragraph{Visible scores on unknown scales.}
+Consider the unrestricted tests and MSE problems in Sections~\ref{sec:test}
+and~\ref{sec:design}. Let $R_Q$ denote minimax risk when we see scores
+and question IDs on $Q$ equally likely questions, allowing arbitrary
+continuous conditional score CDFs and no calibration data or candidate
+identities. Let $R_{\rm rank}$ denote the corresponding risk with
+within-slate ranks alone. With at most $N$ iid question draws, including
+unlabeled slates, and $G$ total scores,
+\[
+ \frac{(Q)_N}{Q^N}R_{\rm rank}\le R_Q\le R_{\rm rank},
+\]
+where $(Q)_N$ counts ordered samples without replacement and is zero
+for $N>Q$. Thus the minimax risks coincide in the limit of arbitrarily
+large populations at fixed budgets. The upper bound follows by ignoring
+the extra information. One label per slate has a law determined by the
+average profile $f$.
+
+For the lower bound, give all questions the same arbitrary profile $f$.
+Pad the ID sequence to $N$ draws and condition on no repeats, an event
+of probability $(Q)_N/Q^N$. A rank procedure can simulate these IDs
+by drawing without replacement. To simulate scores, fix $J$ and
+$0<\varepsilon<1$. There are random integers $X_1<\cdots<X_J$ of finite
+support whose ordered subvectors of any one length have laws within
+$\varepsilon$ of one another in total variation
+\citep[Corollary~17]{jakobsen}. Independently for each question
+draw this vector and iid $H_j$ uniform on $[0,1-\varepsilon]$ before
+sampling. At percentile $u$ with $Ju=j-1+r$, $0\le r<1$, give score
+$2X_j+H_j+\varepsilon r$. This increasing map gives an atomless law
+and preserves the target.
+
+On a completed slate of depth $d$, simulate the sorted scores by
+$2X_i+U_i$ for $1\le i\le d$, using a fresh vector and independent
+uniform $U_i$ on $[0,1]$. Assign them in the observed order.
+The probability of any bin collision is at most $\binom d2/J$
+by a union bound. Otherwise, conditional on percentiles and labels,
+the integer subvector costs at most $\varepsilon$ in total variation
+and the independent jitters at most $d\varepsilon$. The depth is fixed
+before sampling. Since each question is new, sequential coupling bounds
+the total discrepancy by $N[\binom G2/J+(G+1)\varepsilon]$, uniformly
+in $f$ and the adaptive queries. Clip estimates to the target range
+so loss is bounded. The worst risk over fixed scales dominates their
+average. Let $J$ grow and $\varepsilon$ shrink, then multiply the
+conditional lower bound by the probability of no repeats.
+
+\section{A scalar bound for adaptive queries}\label{sec:normal}
+The best linear estimator in the bounded normal experiment has risk
+$1/(1+a^2)$ in the worst case. Thus $1/\kappa_{\rm N}$ is the
+classical Ibragimov--Hasminskii constant \citep{dlm,gourdin}.
+We give a comparison for adaptive signs and a numerical enclosure
+independent of a conjectured least favorable prior.
+
+\begin{lemma}[Adaptive signs and a bounded normal mean]\label{lem:coin}
+For $|t|\le1$, consider a finite sequence of signs of conditional
+means $v_i t$, with predictable $|v_i|<1$ and possible early stopping.
+If $\sum_i I(|v_i|)\le z$ on every path, where $I(v)=v^2/(1-v^2)$,
+then for \emph{every} prior the Bayes squared error in estimating
+$t$ is at least that from observing $\sqrt z\,t+N$, where $N$ is an
+independent standard normal variable. Taking the infimum over
+all finite designs satisfying the bound, the minimax MSE equals
+$M(\sqrt z)$. Moreover
+\[
+ 0.802176152724<\kappa_{\rm N}=\inf_{z\ge0}(1+z)M(\sqrt z)
+ <0.802176152725 .
+\]
+\end{lemma}
+
+\begin{proof}
+Fix any current prior with mean $\mu$ and variance $\sigma^2$.
+One sign of strength $v$ reduces expected posterior variance by
+$v^2\sigma^4/(1-v^2\mu^2)$, since regression on a binary variable
+is affine. With a Gaussian observation of precision $a=I(|v|)$,
+even restricting to affine regression gives a reduction of
+\[
+ \frac{a\sigma^4}{1+a\sigma^2}
+ =\frac{v^2\sigma^4}{1-v^2+v^2\sigma^2}
+ \ \ge\ \frac{v^2\sigma^4}{1-v^2\mu^2}
+\]
+because $\mu^2+\sigma^2\le1$.
+
+Now induct backward on the number of signs left. Condition on
+independent design coins. Before the next sign is seen, its cost
+$a$ and the remaining allowance $z-a$ are known. After observing
+the sign, replace the continuation by a Gaussian observation of
+precision $z-a$, independent of the sign given $t$. By induction
+this cannot increase Bayes risk for the updated prior.
+
+Because $z-a$ was fixed before the sign, we can reveal the Gaussian
+observation \emph{first}. For every resulting posterior the one-step
+calculation lets us replace the sign by a Gaussian observation of
+precision $a$. An orthogonal rotation reduces the pair to one
+observation of precision $z$ and independent noise. Early stopping
+amounts to ignoring unused information. The comparison holds for
+squared error in estimating $t$.
+
+\paragraph{Sharpness for the sign experiment.}
+Take the supremum over priors. In the Gaussian model this gives
+$M(\sqrt z)$ by minimax \citep[corollary to Theorem~3.4]{sion}.
+Indeed the prior space is weakly compact, the risk of every clipped
+measurable rule is continuous in $t$ by translation continuity of
+the normal density in $L^1$, and integrated risk is continuous and
+convex in the rule under the supremum norm.
+
+Conversely take $n$ independent signs of strength $\sqrt{z/(n+z)}$.
+They spend exactly $z$. Their sum divided by $\sqrt n$ converges
+in law to $\sqrt z\,t+N$, also along any sequence $t_n\to t$ by
+the bounded triangular array central limit theorem. For each bounded
+continuous rule the risks therefore converge uniformly on $[-1,1]$
+by compactness. Such rules suffice in the Gaussian model. Average
+a clipped rule over a small independent Gaussian perturbation of
+its input. By Jensen's inequality the risk increases by at most four
+times the TV distance between the original and perturbed noise laws,
+which tends to zero. Thus the infimum over all finite sign designs
+equals $M(\sqrt z)$ at each $z\ge0$. In particular $\kappa_{\rm N}$
+is the largest $c$ giving a lower bound $c/(1+z)$ for every such
+design and every budget $z$.
+
+\paragraph{Enclosing the constant.}
+Write $a=\sqrt z$, $c_-=0.802176152724$ and $c_+=0.802176152725$.
+For $0\le a\le3/5$, the equal prior at $\pm1$ gives posterior mean
+$\tanh(ay)$ and Bayes risk
+$\exp(-z/2)\E[1/\cosh(aN)]$. Jensen's inequality for $x\mapsto1/x$
+gives $\E[1/\cosh(aN)]\ge1/\E[\cosh(aN)]=\exp(-z/2)$.
+The risk is at least $\exp(-z)\ge1-z$, so $(1+z)M(a)\ge1-z^2>c_-$ on this range.
+
+For large $a$ we use a bound that is sharp as $z\to\infty$.
+Put $w=1-t^2$ and take prior density
+$\pi\propto w^{b/2-1}$ for $b>0$. Even when the prior diverges
+at the endpoints, $w\pi$ vanishes there and $(w\pi)'=-bt\pi$.
+Integrating by parts against the Gaussian likelihood $p_t$ gives,
+for any clipped estimator,
+\[
+ \E[(\widehat t-t)(w\,\partial_t\log p_t-bt)]=\E w.
+\]
+The Gaussian score has conditional mean zero and variance $z$. By Cauchy--Schwarz
+and the beta moments $\E t^2=1/(b+1)$,
+$\E t^4=3/((b+1)(b+3))$,
+\[
+ \E(\widehat t-t)^2\ge
+ \frac{(\E w)^2}{z\E w^2+b^2\E t^2}
+ =\left[b+1+z\frac{(b+1)(b+2)}{b(b+3)}\right]^{-1}.
+\]
+With $b=4$ this gives $1/(5+15z/14)>c_-/(1+z)$ for $a\ge5$.
+
+\paragraph{The compact range.}
+We give the finite certificate in detail so that the decimal bounds
+can be checked without a numerical optimizer or a conjectured form
+for the least favorable prior. Give each endpoint mass $p$, each of
+$\pm1/2$ mass $q$, and put the remaining mass at zero. On each interval
+$[l,r]\subset[3/5,5]$ fix a \emph{single} prior using the midpoint
+$x=(l+r)/2$ and $u=x-1.60262$,
+\[
+ (p,q)=
+ \begin{cases}
+ (\min\{1/2,0.327139-0.146u+0.15u^2\},0),&x<2.1,\\
+ (1/4,1/16),&2.1\le x<2.4,\\
+ (3/16,3/16),&x\ge2.4 .
+ \end{cases}
+\]
+Write $B(a)$ for its Bayes risk. For any fixed rule $\delta$ clipped
+to $[-1,1]$, the second derivative of its integrated risk in $a$ is
+\[
+ \E[t^2(N^2-1)(\delta(at+N)-t)^2]\le4 ,
+\]
+by differentiating the density. Subtracting $2a^2$ thus makes the
+risk concave, and taking the infimum over rules preserves concavity.
+As $a\ge3/5>1/\sqrt3$, $c_-/(1+a^2)$ is convex. It suffices to verify
+\[
+ B(a)>c_-/(1+a^2)+(r-l)^2/2\qquad(a=l,r).
+\]
+Indeed the quadratic can lose at most $2(a-l)(r-a)$ relative to its
+chord. Starting with cuts $3/5,2.1,2.4,5$ and bisecting whenever
+the check fails gives respectively 194, 17 and 72 closed intervals.
+The strict margins on this finite cover give a uniform gap.
+
+For the opposite bound fix $A=1.6026215$ and use the posterior
+mean for $p=0.32713880854533$, $q=0$ at $a=A$. Its risk $R(t)$
+is even. Differentiating both the squared loss and the density
+gives $|R''(t)|\le2+8A+8A^2<40$, using $\E|N|\le1$ and
+$\E|N^2-1|\le2$. Using certified upper bounds on endpoint risks,
+bisection from $[0,1]$ gives 173 intervals with
+\[
+ \max\{R(l),R(r)\}+5(r-l)^2<c_+/(1+A^2).
+\]
+The same chord bound now gives $(1+A^2)M(A)<c_+$.
+
+\paragraph{Certified integration.}
+For prior atoms $t_i$ with masses $p_i$ write
+$w_i(y)=p_i\phi(y-at_i)$ for the standard normal density $\phi$
+and $m(y)=\sum_i t_iw_i(y)/\sum_iw_i(y)$. The two integrands are
+$\sum_i w_i(y)(t_i-m(y))^2$ and $\phi(y-At)(t-m(y))^2$,
+using $a=A$ in the latter. For $|\Im y|\le1/5$, after a common
+rotation all weights have arguments in $[-1,1]$ radians.
+Since $\cos(1)>1/2$, the denominator cannot vanish and $|m(y)|\le2$.
+Each integrand $F$ is analytic there with
+$\int_{\R}|F(x+iv)|\dd x\le9\exp(1/50)<18$ for $|v|\le1/5$.
+
+Use mesh $h=1/32$. In the Fourier series of $h\sum_{k\in\mathbb Z}
+F(x+kh)$ the constant term is $\int F$. Shifting contours by $1/5$
+toward decay bounds coefficient $j\ne0$ by
+$18\exp(-2\pi |j|/(5h))$. Gaussian decay justifies the shifts
+and uniform periodization. At $x=0$ sum this geometric bound and
+truncate to $|kh|\le15$. The shifts of the real densities are at
+most five, so monotonicity and the Gaussian tail bound give total
+error at most
+\[
+ \frac{36}{\exp(2\pi/(5h))-1}+\frac{8\exp(-50)}{10}<10^{-14}.
+\]
+The same estimate for $\phi$ lets us normalize the unscaled sums
+by an interval for the common factor $h/\sqrt{2\pi}$.
+
+The standard-library verifier \texttt{check\_factor.py} uses integers
+on a grid of spacing $2^{-120}$. For $0\le x\le200$ it evaluates
+the degree-eight Taylor polynomial for $\exp(-x/2^{20})$ by Horner's
+rule and squares 20 times. The reduced argument is at most $2^{-12}$.
+Both exact and rounded Horner iterates stay in $[0,1]$. In grid
+units a step propagates at most $2^{-12}$ times the previous error
+and adds at most two for argument and operation rounding. Squaring
+on $[0,1]$ is $2$-Lipschitz and adds at most one grid unit of rounding.
+Including the Taylor remainder, the absolute error is at most
+$2^{20}(17\cdot2^{-120}+2^{-108}/9!)<2^{-90}$.
+For the Bayes lower bound, decrease every kernel to its lower
+endpoint and minimize the pointwise quadratic, then round down.
+For the upper bound, if the resulting unnormalized mixture density
+is $D>0$, the omitted mass is at most $2\cdot2^{-90}$, changing the
+mean by at most $4\cdot2^{-90}/D$. Cap the absolute loss at two,
+use two if $D=0$, square, multiply by the upper kernel and round up.
+\end{proof}
+
+\section{The value of mixing depths}\label{sec:asymproof}
+\begin{proof}[Proof of Theorem~\ref{thm:depth}]
+Equation~\eqref{eq:subsample} gives unbiasedness. Since the squared
+vote is one, subtracting the squared mean gives the stated variance.
+For the lower bound take the single-question path $f_t=1/2+t h$
+for sufficiently small $|t|$. Choose a polynomial $h$ satisfying
+$\ip{b_{d,j}}h=\sgn(c_{d,j})$ at each rank, using the inverse Gram
+matrix of the densities in \eqref{eq:rank} at depth $d$.
+The target derivative is $s_d$. Even with adaptive rank choices the
+likelihood score at zero is the sum of the martingale differences
+$2\sgn(c_{d,J})(2Y_{(J)}-1)$. Its second moment is at most $4n$.
+Differentiating unbiasedness and applying Cauchy--Schwarz gives the bound.
+This differentiation is valid because conditional on design randomness the
+transcript is finite and the likelihood ratio has uniformly bounded derivative
+near zero for fixed $n$.
+Scaling the same $h$ by $e$ gives a feasible dual profile at all
+sufficiently small $e$, with $T(eh)=e s_d$. The exact coefficients
+give the matching upper bound in \eqref{eq:design}.
+
+The ratio of the first mass to the second in \eqref{eq:c} increases on
+their common support. The last two coefficients are
+\[
+ c_{d,d}=a/d,\qquad c_{d,d-1}=a(d-D)/(d(d-1)).
+\]
+Thus $s_d=2a/d$ through $D$. For $D<d\le2D$ these same two coefficients give
+\[
+ \frac{s_d}{2a/d}\ge 1+\frac{d-D}{d-1}>
+ 1+\frac{d-D}{2D}\ge\sqrt{d/D}.
+\]
+For $d>2D$, the triangle inequality gives $s_d\ge\norm{g}_1$. Integration
+on either side of the zero $(L/K)^{1/a}$ of $g$ gives, for $x=L/K$,
+\[
+ \frac{\norm g_1}{s_D}=(1+x)x^{x/(1-x)}\ge 2/\mathrm e.
+\]
+The inequality bounds the geometric mean of a uniform variable on
+$[x,1]$ by its arithmetic mean. Since $2(2/\mathrm e)^2>1$, every
+depth above $D$ has a strictly larger cost times worst-case variance.
+\end{proof}
+
+\subsection{All affordable depths}
+We prove Theorem~\ref{thm:asym}. For any fixed finite feasible
+design in \eqref{eq:infinite}, take
+$n_d=\lfloor G w_d\min(1,b_G/b)\rfloor$. Eventually all used
+depths receive at least one slate. The signed estimator in
+Section~\ref{sec:design} gives
+$4G\mathcal R_G\le\sum_d G\norm{z_d}_1^2/n_d$.
+Taking limits and then an infimum proves the upper bound.
+
+For the lower bound, write $C_b(m)$ for the infimum over depths
+through $m\ge K$. In the space of polynomials of degree below $m$,
+\begin{equation}\label{eq:finitepolar}
+ \sqrt{C_b(m)}=\max_{\ell,\alpha,\beta}\ell(g),\qquad
+ |\ell(b_{d,j})|^2\le\alpha d+\beta\quad(d\le m),\quad
+ \alpha+b\beta=1,\quad\alpha,\beta\ge0 .
+\end{equation}
+Here $\ell$ is linear. The polynomials representable with objective
+at most one form a compact, symmetric convex body. Indeed, the closed
+perspective of the squared norm is convex, the caps bound the
+coefficients and rates, and depth $m$ spans the space. Its gauge
+at $g$ is $\sqrt{C_b(m)}$. At fixed $w$ the squared support function
+is $\sum_d w_d\max_j|\ell(b_{d,j})|^2$ by Cauchy--Schwarz, attained
+by signed coordinates. Maximizing this over rates and dualizing
+the two constraints gives \eqref{eq:finitepolar} by polarity.
+
+\paragraph{Controlling deeper ranks.}
+Use the Bernstein--Durrmeyer operator $\mathcal K_m$ with kernel
+$K_m(x,y)=m^{-1}\sum_i b_{m,i}(x)b_{m,i}(y)$. The composition identity
+of \citet{abelkernel,abelmulti} gives a mixture
+\begin{equation}\label{eq:urn}
+ \mathcal K_m b_{d,j}=\sum_{r=0}^{\min(m,d)-1}
+ \frac{\binom{m-1}r\binom d{r+1}}{\binom{m+d-1}{d-1}}
+ \sum_{k=0}^r\frac{\binom{j-1}k\binom{d-j}{r-k}}{\binom{d-1}r}
+ b_{r+1,k+1}.
+\end{equation}
+For a direct derivation, start with $m-1$ seeds independently red
+with probability $x$, otherwise blue, plus one seed of each color.
+Draw uniformly $d-1$ times, replacing the draw with itself and a
+copy, tracking ancestry. Conditional on $i$ red seeds, the red count
+is binomial mixed by $\mathrm{Beta}(i,m+1-i)$, as seen by multiplying
+successive probabilities and using the beta integral. Thus $d$ times
+the probability of $j-1$ reds equals the left side.
+
+The copy counts by ancestor are uniform over weak compositions of
+$d-1$ into $m+1$ parts, since multiplicity factorials cancel the
+multinomial factor. If $r$ ordinary seeds have descendants, choose
+them and give each one copy. Distributing the remaining copies
+over $r+2$ slots gives the outer weight. Of those $r$ seeds the
+number $k$ of red ones has law $\bin(r,x)$. Given their colors,
+$\binom{j-1}k\binom{d-j}{r-k}$ of the $\binom d{r+1}$ compositions
+give $j-1$ reds. Using
+$\binom d{r+1}=d\binom{d-1}r/(r+1)$ proves \eqref{eq:urn}.
+
+Take an optimizer of \eqref{eq:finitepolar}. The polynomial
+$H_m(y)=\ell_x K_m(x,y)$ satisfies $e_d(H_m)^2\le\alpha d+\beta$
+for \emph{all} $d$ by the mixture, whose depths never exceed
+$\min(m,d)$. For $j=d\in\{L,K\}$ the outer weight at $r=d-1$
+tends to one as $m\to\infty$ and reproduces $b_{d,d}$. All other
+terms have absolute dual value bounded by $\sqrt{\max(d,1/b)}$.
+Thus $T(H_m)-\sqrt{C_b(m)}\to0$.
+
+\paragraph{Information bound.}
+Fix $m$ first. Set $2f-1=t H_m$ with $t=G^{-1/4}\theta$ and
+$\theta$ of density $\cos^2(\pi\theta/2)$ on $[-1,1]$. This is
+feasible for large $G$. The prior information for $t$ is
+$\pi^2\sqrt G$. A queried sign of mean $tx$ contributes conditional
+Fisher information $x^2/(1-t^2x^2)\le(1+o(1))(\alpha d+\beta)$
+uniformly over ranks and depths since $|x|\le\norm{H_m}_\infty$.
+Likelihood score increments have conditional mean zero, so the
+caps bound total information by $(1+o(1))G(\alpha+b_G\beta)$,
+taking $B\le G$ without loss. Integration by parts against the
+joint density pairs the estimation error with the joint score to
+give $T(H_m)/2$, the derivative of $\Delta$. The prior vanishes
+at the boundary. Cauchy--Schwarz therefore gives
+$\liminf_G 4G\mathcal R_G\ge T(H_m)^2$ \citep{gill}. Letting
+$m\to\infty$ proves the claim since $C_b(m)\downarrow C_b$.
+
+\subsection{One depth chosen at random}
+Since $s_d\ge\norm g_1>0$, the minimum defining $C_b^{\rm com}$
+is attained. Using that depth with $\min(B,\lfloor G/d\rfloor)$
+votes gives the upper bound. For the converse choose fixed $M\ge K$
+such that $(M+1)\norm g_1^2>C_b^{\rm com}$. Assign to each depth
+a bounded function $H_{i(d)}$ with $T(H_{i(d)})=1$.
+\begin{itemize}
+\item For $d<K$ take the residual of $g$ after $L^2$ projection onto
+polynomials of degree at most $K-2$, normalized to $T=1$.
+All rank means vanish. Use one shared function for these depths.
+\item For each $K\le d\le M$ solve
+$\mathsf B_d^*H_d=\sgn(c_d)/s_d$ using the Gram matrix.
+\item For $d>M$ use the single function $\sgn(g)/\norm g_1$.
+\end{itemize}
+At any selected depth, the sum over all queries of
+$|\ip{b_{d,j}}{H_{i(d)}}|^2$ is at most $(1+o(1))G/C_b^{\rm com}$
+uniformly. For intermediate depths use $\min(B,G/d)/s_d^2$,
+and past $M$ use $G/[(M+1)\norm g_1^2]$.
+
+Use one prior $2f-1=G^{-1/4}\sum_i\theta_iH_i$ over this finite
+list, with independent coordinates of the preceding cosine-squared
+density. After the depth is chosen reveal every coordinate except
+$\theta_{i(d)}$. The sign means are uniformly $O(G^{-1/4})$, and
+the target derivative in $G^{-1/4}\theta_{i(d)}$ is $1/2$.
+The previous information argument gives the common lower bound
+even after this disclosure. Average over the initial depth.
+
+\subsection{Strict improvement and the exceptional pair}
+Choose a minimizing common depth $d$. We have $d\ge D=K+L$
+since $\max(j,1/b)s_j^2$ decreases strictly from $K$ through $D$.
+To spend fewer labels per unit of precision we need a depth $d'>d$
+with $s_{d'}<s_d$. Such a depth always exists. At every finite
+$j\ge K$, positivity of the rank densities on $(0,1)$ and the
+presence of both signs give $s_j>\norm g_1$. Yet $s_j\to\norm g_1$.
+Expanding the fixed-order falling factorials in \eqref{eq:c} gives
+$j c_{j,i}=g(i/j)+O_{K,L}(1/j)$ uniformly in $i$, so the absolute
+values yield a Riemann sum.
+
+For $K\ge3$ both $c_{d,L}$ and $c_{d,L+1}$ are strictly negative.
+Only $K=L+1$ needs checking in the latter case, when $L\ge2$ and
+$\binom dK/\binom dL=(d-L)/(L+1)\ge1$. Start with
+$(1-\varepsilon)c_d$ and $\varepsilon c_{d'}$. By degree elevation,
+\[
+ b_{d-1,L}=\frac{d-L}{d} b_{d,L}+\frac Ld b_{d,L+1}.
+\]
+Each unit of mass shifted to $d-1$ saves one unit of depth.
+To offset the extra depth used at $d'$, move negative mass
+$t=\varepsilon s_{d'}(d'-d)$ from this pair to rank $L$ at $d-1$.
+For small enough $\varepsilon>0$ neither coefficient changes sign.
+The three vectors still represent $g$ and their norms, in increasing
+order of depth, are $t,(1-\varepsilon)s_d-t,\varepsilon s_{d'}$.
+Their weighted mean depth is exactly $d$, while their sum
+$S=(1-\varepsilon)s_d+\varepsilon s_{d'}$ is strictly below $s_d$.
+Choose rates proportional to the norms with total $\min(b,1/d)$.
+The objective becomes $\max(d,1/b)S^2<C_b^{\rm com}$.
+
+For $(K,L)=(2,1)$ with $b<1/3$, use the first two coefficients
+for the same transfer if $d\ge4$. At $d=3$ the score constraint has
+slack at total rate $b$. We can therefore use the initial mixture
+of $3$ and $d'$ alone, with small $\varepsilon$ and rates proportional
+to the norms. The decrease in $S$ again gives a strict improvement.
+
+For $(K,L)=(2,1)$ with $b\ge1/3$, depth three attains $4/3$.
+To rule out any improvement, use the same dual witness at all depths,
+$h(x)=20\sqrt3(2x-1)x(1-x)$. Integration gives $T(h)^2=4/3$ and
+\[
+ \ip{b_{d,j}}h=20\sqrt3\,\frac{j(d+1-j)(2j-d-1)}
+ {(d+1)(d+2)(d+3)}.
+\]
+For $d\le3$ substitution gives $e_d(h)\le\sqrt d$. For $d\ge4$
+maximize $x(1-x)|2x-1|$ on $[0,1]$ to obtain
+$e_d(h)\le(10/3)(d+1)^2/[(d+2)(d+3)]\le\sqrt d$.
+The ratio of this bound to $\sqrt d$ is below one at four and
+decreasing thereafter by logarithmic differentiation. Apply
+Cauchy--Schwarz to any representation in \eqref{eq:infinite}, using $\sum w_de_d(h)^2\le1$.
+This completes the proof of Theorem~\ref{thm:asym}.
+
+\section{Two depths versus a common depth}\label{sec:sep}
+\begin{proof}[Proof of Theorem~\ref{thm:two}]
+Selecting rank $i$ of a uniform 15-subset gives a rank between
+$i$ and $i+9$ in the full slate. The weights in \eqref{eq:two}
+are precisely the probabilities of those ranks, so
+$\mathsf B_{24}w=\mathsf B_{15}v$. Substitution for $i=11,13$
+gives $\tau w_j\le-c_{24,j}$ for $11\le j\le22$ and $c_{24,24}=1/3$.
+Dividing each coefficient norm by twice its slate count gives
+$1/717$ at both depths. The supplement checks the identity by
+expanding the polynomials in monomials (\texttt{check\_mixture.py}).
+
+Let $x,y$ be the two vote means. Then $rx+(1-r)y=3\Delta$.
+The unshrunk variance is $(1-rx^2-(1-r)y^2)/(9N)$. The MSE after
+shrinkage by $\lambda=\sqrt N/(1+\sqrt N)$ is exactly
+\[
+ \frac{1-r(1-r)(x-y)^2}{9(1+\sqrt N)^2}.
+\]
+Independent fair labels attain both maxima.
+
+\paragraph{Majority error.}
+The indicators of voting in the correct direction are independent
+with average success probability $(1+3|\Delta|)/2$. Their individual
+probabilities can differ. The chance of at most 119 successes is
+nonincreasing in each probability, so it suffices to maximize it
+over all 239 probabilities of average $p=(1+3\gamma)/2$.
+
+We use the extremal reduction of \citet[Corollary~2.1]{hoeffding}.
+Here is the short argument for this objective. Among maximizers,
+choose one with the fewest entries strictly between zero and one.
+Fix all but two probabilities $u,v$. Symmetry and separate affinity
+give the objective $A+B(u+v)+Cuv$. If two interior entries differ,
+$C>0$ allows an improvement by equalizing them, while $C\le0$ allows
+a move to an endpoint without loss. Hence all interior entries agree.
+For $i$ ones and $j$ interior entries, evaluate
+\[
+ \Prb\{\bin(j,(Np-i)/j)\le119-i\}
+\]
+over the feasible counts. At each of $\gamma=0.03530$ and
+$0.03535$ there are $14{,}231$ cases. Integer binomial sums give
+a unique maximum at $i=0,j=239$ in each case. The errors round to
+$5.0138483\%$ and $4.9896961\%$, respectively.
+
+The relaxation to arbitrary success probabilities is sharp here.
+Take a uniform score and set
+\[
+ h(u)=-3\gamma+12\gamma(u^8-5772/24035)
+\]
+or its negative. This lies in the unit ball, has $|\Delta|=\gamma$,
+and achieves equal vote means since $5772/24035$ is the eighth
+moment of the short rank mixture.
+
+\paragraph{A single prior for testing with a randomized common depth.}
+A different hard pair at each depth need not survive randomization.
+We use one distribution on systems, with an unknown offset common
+to all ranks. After the depth has been chosen we reveal a shifted
+offset that makes the remaining signal small at \emph{every} rank.
+
+Use one question with uniform scores. Draw a fair sign $S$ and an
+independent integer $J$ once per system, with $\pi_j=\Prb(J=j)$
+proportional to $(3000^2-j^2)^{11}$ for $|j|<3000$ and zero elsewhere.
+With $H=10^4$ put $2f-1=J/H+S h$. The function $1000h$ has successive values
+\[
+ (-100,-168,29,-211,210,-42)
+ \quad\text{with cuts}\quad (0.7,0.8,0.85,0.94,0.998).
+\]
+This is feasible since $0.3+0.211<1$. The offset cancels from
+$\Delta=S\ip gh/2$, where $0.03624499<\ip gh/2<0.036245$.
+
+At depth $d<85$ let $[l,u]$ be the range of $H\ip{b_{d,j}}h$
+over ranks and $n=\lfloor4800/d\rfloor$. For every $d\ge85$
+use the range of $Hh$ itself and $n=56$. Round $(l+u)/2$ to
+the nearest integer $c$, breaking ties toward even, and set
+$r=\lceil\max(u-c,c-l)\rceil$. Reveal $X=J+Sc$.
+Conditional on $X=x$ and $S$, a requested sign at any rank has
+mean $(x+Sv)/H$ for a known $v$ with $|v|\le r$.
+
+If $x$ determines $S$, allow a perfect
+decision. Otherwise round $|x|$ up to the next \emph{strictly}
+larger multiple $y$ of $3000$ for $d=1$, $500$ for $2\le d<10$,
+or $50$ thereafter. Give the evaluator $n$ conditionally independent
+symbols $Z$ with
+\[
+ \Prb(Z=0)=y/H,\qquad
+ \Prb(Z=\pm1)=(H-y\pm Sr)/(2H).
+\]
+The verifier checks $H-y-r>0$ in every case. To simulate a queried
+sign, use conditional mean $x/y$ on a zero and $Zv/r$ otherwise
+(use zero if $r=0$). This gives the required mean exactly. The
+simulation kernel does not depend on $S$. One fresh symbol at each
+query suffices even for adaptive rank selection and early stopping.
+
+The symbol sum is sufficient since the likelihood ratio is
+$[(H-y+r)/(H-y-r)]^{\sum Z}$. Write $p_x(k)$ for the coefficient
+of $z^k$ in
+\[
+ \left(\frac{H-y-r+2yz+(H-y+r)z^2}{2H}\right)^n .
+\]
+This is the law of $n+\sum Z$ under $S=1$. Reversing it gives the
+other law. The exact Bayes error in the more informative experiment is
+\[
+ \frac12\sum_{x:\,\pi_{x-c}\pi_{x+c}>0}
+ \sum_{k=0}^{2n}
+ \min\{\pi_{x-c}p_x(k),\ \pi_{x+c}p_x(2n-k)\}.
+\]
+Of the 85 lower bounds computed by integer arithmetic in
+\texttt{check\_direction.py}, the smallest occurs at depth 32 and
+exceeds $0.050206$. Averaging
+over the initial choice of depth preserves this lower bound, even
+without a label cap. This rules out a uniform $5\%$ guarantee at
+$3.624$ percentage points.
+
+\paragraph{A common prior for squared error.}
+Use one question with uniform scores. Let the signed conditional
+mean be
+\[
+ h(u)=X\one_{\{u>t_0\}}+Z_0\one_{\{u\le t_0\}},\quad
+ Z_0=-cX+sZ,\quad
+ (t_0,c,s)=(477/500,107/200,93/200).
+\]
+Give $(X,Z)$ joint density
+$\pi\propto(1-X^2)^{3/2}(1-Z^2)^6$ on $[-1,1]^2$.
+This family is feasible since $c+s=1$. The target is
+$\Delta=w(X-Z_0)/2$ with $w=t_0^8(1-t_0^8)$.
+For $d<80$ use $q=1-t_0^d$ and $n=\lfloor4800/d\rfloor$. The
+maximum exceeds $t_0$ with probability $q$, so every rank has mean
+between $Z_0$ and $Z_1=qX+(1-q)Z_0$, with mixing weights independent
+of the parameters. At $d\ge80$ we can use the common upper bounds
+$q=1$ and $n=60$. Allowing all these queries gives a lower bound
+that also applies under the label cap.
+
+Although the prior stays fixed, the direction in which we measure
+information can depend on $d$. Define
+\[
+ P(x)=(1-x^2)(1+x^2/2+3x^4/8+5x^6/16),\qquad W=1-9X^4/10 .
+\]
+The positive coefficients of the power series for $(1-x^2)^{-1/2}$ give
+$0\le P(x)\le\sqrt{1-x^2}$. Set
+\[
+ V=W\left(P(Z_1)+(1-q)P(Z_0),\
+       \frac{cP(Z_1)-[q-(1-q)c]P(Z_0)}s\right).
+\]
+Direct substitution gives $\partial_V Z_i=(-1)^{1-i}q W P(Z_i)$
+and $\partial_V\Delta=wW[P(Z_0)+P(Z_1)]/2$. For any queried
+mean $m$, concavity of $\sqrt{1-m^2}$ implies
+$|\partial_V m|\le qW\sqrt{1-m^2}$. Hence the conditional Fisher
+information in this direction never exceeds $q^2W^2$, also for
+adaptive choice of rank. Likelihood score increments have conditional
+mean zero, so the information contributions add.
+
+We use a weighted van Trees argument. For the multivariate
+information inequality see \citet[Theorem~1]{gill}. We give the
+calculation here because the vector field depends on the chosen
+depth. Let $p$ be the transcript likelihood conditional on private
+randomization. Integrate
+$(\widehat\Delta-\Delta)\operatorname{div}(p\pi V)$ over the parameter
+square and sum over transcripts. The boundary term vanishes, giving
+\[
+ \E\left[(\widehat\Delta-\Delta)
+ \left(\partial_V\log p+\frac{\operatorname{div}(\pi V)}{\pi}\right)\right]
+ =wM,\quad M=\E_\pi W[P(Z_0)+P(Z_1)]/2.
+\]
+One may first clip the estimator to the target range. Cauchy--Schwarz
+and the zero conditional mean of the likelihood score give Bayes
+MSE at least $w^2 M^2/J$, with
+\[
+ J=nq^2\E_\pi W^2+
+ \E_\pi\left[\left(\frac{\operatorname{div}(\pi V)}{\pi}\right)^2\right].
+\]
+We need 79 single-depth calculations and one for the remaining
+depths. Multiply the prior score by $(1-X^2)(1-Z^2)$ to obtain a
+polynomial. Under density proportional to $(1-x^2)^p$, $p>1$,
+the even moments start at one and have successive ratios
+$(i+1)/(i+2p+3)$ from degree $i$ to $i+2$. Dividing the density
+by $(1-x^2)^2$ without renormalizing changes the initial value to
+$(4p^2-1)/[4p(p-1)]$ and replaces $p$ by $p-2$ in the ratios.
+All odd moments vanish.
+
+Of the 80 bounds, the largest $J/M^2$ occurs at $d=25$ and
+is strictly below $109.127$ (\texttt{check\_once.py}). Hence
+the Bayes MSE exceeds $w^2/109.127>(0.0206164)^2$. We can now
+average over the initial draw of the depth because neither the
+prior nor the lower bound depends on that draw.
+
+\end{proof}
+
+\section{An allocation using third-highest ranks}\label{sec:third}
+For $bD\ge1$, Theorem~\ref{thm:depth} gives
+$C_b^{\rm com}=Ds_D^2$. We keep the positive mass at the winner
+and move the negative mass to the third-highest rank at each of
+several depths. For $m\ge2$ set $F_t(m)=(m-t)_+(m-t-1)_+/[m(m-1)]$
+and $P_m=F_L(m)-F_K(m)$, with $P_1=0$. The decomposition is
+\begin{equation}\label{eq:third}
+ g=\frac{a}{D}b_{D,D}-
+ \sum_{m=L+2}^{D}(P_m-P_{m-1})\,b_{m,m-2}.
+\end{equation}
+To verify it, put $t_m=L(m-L-1)_+-K(m-K-1)_+$. These
+numbers are positive throughout $L+2\le m\le D$. For $m>K+1$
+they equal $a(D+1-m)$. Taking second differences gives
+\[
+ Lx^{L-1}-Kx^{K-1}+a x^{D-1}
+ =(1-x)^2\sum_{m=L+2}^D t_m x^{m-3}.
+\]
+The identity $P_m-P_{m-1}=2t_m/[m(m-1)(m-2)]$ now gives
+\eqref{eq:third}. The negative terms have total mass $P_D=a/D$,
+matching the positive mass. After elevation to depth $D$ there
+are still at least two candidates above each negative rank,
+so the two signs never cancel.
+
+Let $q_m$ be the fraction of total absolute mass $s_D$ carried
+at depth $m$, including both signs at $D$. For $G\ge D$ and
+$B\ge1$, to take $N$ equal votes require $\lceil N\sum_{m\ge j}q_m\rceil$ slates of depth at least
+$j$ for every $1\le j\le D$. Sum these cumulative counts for the
+score cost and choose the largest $N\le B$ fitting $G$.
+Split the signed coefficients at depth $m$ proportionally across
+$Nq_m$ units of demand. Starting at the greatest depth, fill each
+unit slot with demand from its own depth or below, processing the
+deepest remaining demand first. The cumulative counts guarantee
+space. Elevate each assigned fraction by uniform subsetting, then
+draw one signed vote from the resulting coefficients in each slot.
+Only the depth-$D$ winner carries positive mass.
+
+Each vote has weight $a/(DN)$, so the weighted sum is
+unbiased for $\Delta$ and has variance at most $a^2/(D^2N)$.
+After shrinkage by $\sqrt N/(1+\sqrt N)$ the worst-case RMSE is
+$a/[D(1+\sqrt N)]$. Indeed, the sum of squared vote means is
+at least $N(D\Delta/a)^2$, offsetting the squared bias. Independent
+fair labels attain both bounds.
+
+At $K=16,L=8,G=4{,}800,B=300$ this construction uses
+4,784 scores and 246 votes at depths 10 through 24. Its shrunk
+RMSE rounds up to $1.99788$ points. For direction, the fair-tie
+error is again symmetric and affine in each success probability,
+so the extremal reduction in Theorem~\ref{thm:two} still applies.
+Set $\gamma=0.03490$. In the binomial sum, count half the mass
+at $123-i$ and all the mass below it. The largest error among
+$15{,}096$ cases is below $4.99838\%$ and occurs at $i=0,j=246$
+(\texttt{check\_third.py}). This is an upper bound because we
+relaxed the joint constraints on group means.
+
+\paragraph{Optimal allocation within this class.}
+Consider exact representations in \eqref{eq:infinite} using
+depths at most $D$ and total norm $s_D$. For each one define
+$q_m=\norm{z_m}_1/s_D$, $p_m=\alpha m+(1-\alpha)/b$ and
+$U(\alpha)=\sum_m q_m\sqrt{p_m}$. Its best objective over rates is
+\begin{equation}\label{eq:rates}
+ s_D^2\max_{0\le\alpha\le1}U(\alpha)^2,\qquad
+ w_m=\frac{q_m}{U(\alpha)\sqrt{p_m}}\quad\text{at a maximizing price}.
+\end{equation}
+Cauchy--Schwarz and $\sum_m p_mw_m\le1$ give the lower bound.
+For the displayed rates the priced sum equals one and the costs
+$\sum_m mw_m$ and $\sum_m w_m/b$ differ by $2U'(\alpha)/U(\alpha)$.
+At a maximum they coincide or the one with positive price is larger.
+Thus both constraints hold and Cauchy--Schwarz is tight.
+
+The representation \eqref{eq:third} minimizes $U(\alpha)$ for every price. Elevation to $D$ gives the unique vector $c_D$.
+Norm equality precludes cancellation, so only the winner at $D$
+can have positive mass. Every shallower rank elevates to a block
+of at least two ranks and $c_{D,D-1}=0$. Negative terms at depth
+$m$ must therefore have $j\le m-2$. For $0<r<1$ set
+$W_r(x)=(r-x)_+^2/(1-x)^2$. This is nonincreasing, so coupling
+ranks and integrating gives
+$\ip{W_r}{b_{m,j}}\ge\ip{W_r}{b_{m,m-2}}=r^m$.
+The negative density $(a/D)b_{D,D}-g$ is fixed. Integrating it
+against $W_r$ shows that \eqref{eq:third} maximizes
+$\sum_m q_m r^m$. Taking $r=\exp(-\alpha t)$ for $\alpha>0$ in
+$\sqrt p=(2\sqrt\pi)^{-1}\int_0^\infty(1-\exp(-pt))t^{-3/2}\dd t$
+proves the assertion. At zero price all representations tie.
+
+\paragraph{Size of the saving.}
+Give $X_D=m/D$ probability $q_m$ in \eqref{eq:third}.
+Its CDF at $m/D<1$ is $DP_m/(2a)$. For $2\le m<D$,
+\[
+ \frac{P_m}{2a}
+ =\frac{1}{a}\sum_{t=L}^{K-1}\frac{(m-t-1)_+}{m(m-1)}
+ \ge\frac{(2m-D-1)_+}{2m(m-1)} .
+\]
+Sum $F_t-F_{t+1}$ for the equality and apply Jensen's inequality.
+The closest admissible pair $K,L$ has one or two consecutive
+summands and attains equality at every $m$. It gives the
+stochastically largest $X_D$, hence the largest cost relative to $Ds_D^2$.
+
+Take $G\to\infty$ first. At each $D$ require $bD\ge1$ so that
+$C_b^{\rm com}=Ds_D^2$. Suppose $bD\to c\in[1,\infty]$ and
+$L/D\to\rho\in(0,1/2]$. Then $X_D$ converges in law to $X$ with
+CDF on $0<x<1$ given by
+\[
+ F_\rho(x)=
+ \begin{cases}
+ (x-1/2)_+/x^2,&\rho=1/2,\\
+ \big[(x-\rho)_+^2-(x-1+\rho)_+^2\big]/[2(1-2\rho)x^2],&\rho<1/2 .
+ \end{cases}
+\]
+Use the preceding average at $\rho=1/2$ and substitute in $P_m$
+otherwise. By \eqref{eq:rates}, the limiting ratio to $C_b^{\rm com}$
+is $\max_{0\le\alpha\le1}(\E\sqrt{\alpha X+(1-\alpha)/c})^2$.
+Joint continuity on the compact cube in $(X,\alpha,1/c)$ gives
+uniform convergence in $\alpha$, with $1/\infty=0$. Integration by
+parts gives, for $H=\sqrt\rho+\sqrt{1-\rho}$,
+\[
+ M_+=\E\sqrt X=\frac{11}6-\frac4{3H},\qquad
+ M_-=\E X^{-1/2}=\frac{23}{30}+\frac4{15H\sqrt{\rho(1-\rho)}} .
+\]
+The concave expectation has left derivative $(M_+-M_-/c)/2$ at one.
+The limiting ratio therefore equals $M_+^2$ precisely for
+$c\ge M_-/M_+$. For the worst pair the limit at and above the cutoff
+is $0.79303$ with cutoff $1.28440$ to five decimals. For doubling
+these numbers are $0.76869$ and $1.33734$
+(\texttt{check\_rates.py}). These limits concern the restricted
+representation class. At finite $D$ use \eqref{eq:rates}.
+
+\section{Certifying the finite designs}\label{sec:finite}
+
+\paragraph{Common depth.}
+For $L=8,K=16$, bracket the root of $\mathcal E_n(e)=0.05$ by integer
+binomial sums. Half the primal objective in \eqref{eq:design} at the
+upper endpoint gives a sufficient margin. Half the dual at the lower
+endpoint gives a necessary one. With $d=8$ and 500 votes we obtain
+$0.07349731<e<0.07349732$ and a margin in $[13.34351,13.34352]$
+points. For \eqref{eq:affine} any feasible dual point gives a lower
+bound. Compute step-function moments by differencing
+$\Prb(\bin(d,u)\ge j)$. On a rescaled subinterval, its length times
+the absolute coefficient sum in the Bernstein density basis bounds
+the $L^1$ norm of the polynomial residual.
+Midpoint de Casteljau subdivision tightens this bound.
+
+With 4,800 scores we check $8\le d\le47$ individually. For $d<8$,
+a more informative design with 4,800 slates of depth eight can
+discard slates and take uniform subsets to simulate any such depth.
+Under the 300-label cap, 300 slates of depth 15 give the analogous
+bound through 15. At $d\ge48$ there are at most 100 votes, and
+$h=e\sgn g$ gives $\mathcal D_d(e)\ge e/2$. Use the 100-vote
+root for testing and $e^2=1/11$ for squared loss. In percentage
+points the best fixed depth for testing has margin in
+$[3.85666,3.85667]$, versus at least $3.86147$ elsewhere. The
+best fixed affine RMSE lies in $[2.16309,2.16310]$, versus at
+least $2.17776$ elsewhere (\texttt{check\_depths.py},
+\texttt{check\_affine.py}).
+
+\paragraph{Several depths.}
+For the eight-depth rule use coefficients $z_d$, norms $S_d$
+and multipliers $\ell_d\in[0,1]$. Represent all terms at
+the greatest depth by uniform subsetting and bound the $L^1$
+norm of the total residual by $R$ as above. For $\sum_d\ell_d S_d\bar V_d/2$,
+four times MSE is at most
+\[
+ \max_{0\le u_d\le1}
+ \left\{\left(R+\sum_d a_d u_d\right)^2+
+        \sum_d b_d(1-u_d^2)\right\},\qquad
+ a_d=(1-\ell_d)S_d,\quad b_d=\ell_d^2S_d^2/n_d ,
+\]
+where $u_d=|\E V_d|$ and all $b_d>0$. Use
+$x^2=\max_{t\ge0}(2tx-t^2)$ for $x\ge0$. At fixed $t$ take
+$u_d=\min(1,t a_d/b_d)$. Checking zero, all finite positive
+knots $b_d/a_d$ and interior quadratic maxima bounds RMSE by
+$1.91961$ points. In \eqref{eq:price}, a dyadic step function
+with $\beta=0$ gives the lower bound $1.91147$ points
+(\texttt{check\_price.py}).
+
+\paragraph{Allowing fully adaptive estimation.}
+Use a second profile in \eqref{eq:gaussprice}, with $a=4.74$,
+$\alpha=a^2/4800$ and $\beta=0$. For the 36-step profile in
+\texttt{check\_unrestricted.py}, the verifier checks all $44{,}850$
+ranks at depths below 300, bounds all deeper ranks by the sup norm
+and verifies $T(h)/2>0.09192385$. In the scalar normal model at $a$, take
+masses $0.089,0.165,0.182$ at \emph{each} of $\pm1,\pm0.6,\pm0.25$,
+respectively, and $0.128$ at zero. The Gaussian integration bound
+in Lemma~\ref{lem:coin} gives Bayes risk above $0.03773681$.
+Thus $100\,T(h)\sqrt{M(a)}/2>1.78570$ points even with no label
+cap, allowing adaptive depths and ranks, early stopping and
+arbitrary estimates.
+
+\section{Populations and reproducibility}\label{sec:protocol}
+
+\paragraph{Archived candidates.}
+We use the 19 common score fields, excluding the combined score,
+from five Weaver panels \citep{weaver}. These are Llama 3.1 Instruct
+8B and 70B \citep{llama} on MMLU and MMLU-Pro \citep{mmlu,mmlupro},
+plus 8B on GPQA \citep{gpqa}. We keep repeated rows at their archived
+weight and exclude the withdrawn GPQA 70B pool. Our 646 GPQA rows
+contain 638 distinct prompts. The CodeRM archive \citep{ma} crosses
+HumanEval+, MBPP+ and LiveCodeBench \citep{humaneval,mbpp,evalplus,livecode}
+with four generators (Llama 3 8B and 70B, GPT-3.5 Turbo and GPT-4o
+mini) and two test generators (CodeRM 8B and Llama 3.1 70B).
+Use the first 100 solutions, their archived correctness flags and
+the number of passes among 100 generated tests. Missing checks
+contribute zero. Uniform priorities replace the archive's additional
+tie rule. These comparisons describe stored policies and can depend
+on which checks are missing.
+
+\paragraph{Categorical answers.}
+On all 1,172 ARC-Challenge and 500 OpenBookQA test questions we
+recorded next-token logits for Qwen3-1.7B and Qwen3-8B with thinking
+disabled. Each model generates legal answer letters by temperature-one
+softmax. Either model scores them by letter logit or Yes minus No logit.
+We fixed this grid of 16 systems and the contrast before inference.
+We developed the mixed designs and shrinkage comparisons after
+inspecting data. Transfer to free-form answers remains open.
+
+\paragraph{Integration.}
+At score level $i$ let $p_i$ be its mass, $z_i$ its fraction correct
+and $F_i=\sum_{j\le i}p_j$. For a given question,
+$A_k(q)=\sum_i z_i(F_i^k-F_{i-1}^k)$ with $F_0=0$
+\citep{discrete,beirami}. Integrating the rank densities in
+\eqref{eq:rank} on the same intervals gives each rank mean.
+Average over questions. Majority decisions use independent binomial
+counts by depth. If switching costs $\xi$ and a rule switches with
+probability $p$, its regret is
+$\max(0,\Delta-\xi)-p(\Delta-\xi)$.
+
+For merged ties the single-slate second moment is $S^2/4$
+conditional on scores, where $S$ sums absolute block weights.
+Process levels in order. For each count store probability and
+unnormalized first and second moments $(P,A,B)$ of $S$, starting
+at $(1,0,0)$ for zero draws. If $j$ occurrences of a level of
+mass $p$ bring the count to $i$ and add absolute weight $w$,
+the state at $i-j$ contributes
+$\binom ij p^j(P,A+wP,B+2wA+w^2P)$, including $j=0$ with $w=0$.
+The mean follows by summing centered rank means and, for
+\eqref{eq:omit}, the contribution removed at one depth and restored
+at the other. Add independent variances divided by slate counts
+and the square of the total bias. Population comparisons use double
+precision and count MSE improvements exceeding $10^{-14}$.
+
+\paragraph{Why the risk bounds differ.}
+Take a bottom score of mass $5/6$, continuous scores above it and
+independent fair labels. On an all-bottom slate both adjusted norms vanish.
+Otherwise $S_{15}=\tau$ and $S_{24}=2/3-\tau+\tau\binom j{15}/\binom{24}{15}$
+for $j$ bottom scores at depth 24. Averaging over the binomial counts gives
+shrunk RMSE $\tfrac{\lambda}{2}\sqrt{\E S_{15}^2/104+\E S_{24}^2/135}$,
+or $2.03924$ points, above $2.02516$.
+The supplement's \texttt{check\_omission.py} checks this example and the
+separate upper bound.
+
+\paragraph{Reproduction.}
+Run \texttt{python3 -B quickcheck.py} in the supplement with
+Python 3.11 or later to check hashes, the GPQA example, estimators
+and numerical bounds. For population analyses see \texttt{DRIVER.md}
+and the \texttt{mixeval}, \texttt{merged}, \texttt{top}, \texttt{shrink}
+and \texttt{third} directories in \texttt{tables/}. Alternative scores
+are under \texttt{inputs/words/} and \texttt{inputs/identity/}.
+
+\paragraph{AI use.}
+I used \texttt{gpt-6.3-astra} for help with proofs, code, literature review,
+and writing, and Claude for feedback on earlier drafts.
+
+\end{document}

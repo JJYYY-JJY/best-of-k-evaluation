@@ -1,0 +1,121 @@
+{
+  "hazyresearch/MATH500_with_Llama_3.1_70B_Instruct_v1": {
+    "rev": "b7a97b0b57e4501150ebc0f8723a1f3a24049128",
+    "license": "mit",
+    "size": 47230611,
+    "files": [
+      {
+        "rfilename": "data/data-00000-of-00001.parquet",
+        "blobId": "d9bdcfa70e4242c9a55e1dd5c31888da085c3105",
+        "size": 47230611,
+        "lfs": {
+          "sha256": "702475f8d7d4795492f725ba9069fff334a3be1efc3a9163549660595c26f886",
+          "size": 47230611,
+          "pointerSize": 133
+        }
+      }
+    ]
+  },
+  "hazyresearch/MMLU_with_Llama_3.1_70B_Instruct_v1": {
+    "rev": "ff7976bd295591717af8f4fc806504a76b8b328a",
+    "license": "mit",
+    "size": 66272517,
+    "files": [
+      {
+        "rfilename": "data/data-00000-of-00001.parquet",
+        "blobId": "509ecc1c34fe70922a50bb227face45118c159e7",
+        "size": 66272517,
+        "lfs": {
+          "sha256": "9edfd3fe41baa48ba000831cc570e897bdb5ec13315deb6893cd32f2bb0d4061",
+          "size": 66272517,
+          "pointerSize": 133
+        }
+      }
+    ]
+  },
+  "hazyresearch/MMLU-Pro_with_Llama_3.1_70B_Instruct_v1": {
+    "rev": "9b257f9f50f9c8b2c8b6ef58316bffa7da13c7b8",
+    "license": "mit",
+    "size": 59401293,
+    "files": [
+      {
+        "rfilename": "data/data-00000-of-00001.parquet",
+        "blobId": "cf1767c4019786ade85615605418211ba9c221bb",
+        "size": 59401293,
+        "lfs": {
+          "sha256": "01cebd1b5b62f81b46c5f444821bc3eab3a927f2c1d3e32c0f6b0323a511d958",
+          "size": 59401293,
+          "pointerSize": 133
+        }
+      }
+    ]
+  },
+  "hazyresearch/MATH500_with_Llama_3.1_8B_Instruct_v1": {
+    "rev": "a1cde34d0d6da0ea00920e115256a48990963287",
+    "license": "mit",
+    "size": 46155835,
+    "files": [
+      {
+        "rfilename": "data/data-00000-of-00001.parquet",
+        "blobId": "4d3dcbdc1159df4d9eb3af3fcb3a32770fb677ee",
+        "size": 46155835,
+        "lfs": {
+          "sha256": "35d7ee96d920c999f97b4dfc105548c0756b6b65149e8f4b0bea121e991bd66d",
+          "size": 46155835,
+          "pointerSize": 133
+        }
+      }
+    ]
+  },
+  "hazyresearch/GPQA_with_Llama_3.1_8B_Instruct_v1": {
+    "rev": "4fc1e1ecfe6975d86afd2fbf5657a760a738313b",
+    "license": "mit",
+    "size": 62372526,
+    "files": [
+      {
+        "rfilename": "data/data-00000-of-00001.parquet",
+        "blobId": "b188c4c81c02937b2f39c5a71d2e0aed14a3227d",
+        "size": 62372526,
+        "lfs": {
+          "sha256": "7bf1c2d8be34f75824a77638fb5f9626e1630b05ef3481b55ca54e17391697ce",
+          "size": 62372526,
+          "pointerSize": 133
+        }
+      }
+    ]
+  },
+  "hazyresearch/MMLU_with_Llama_3.1_8B_Instruct_v1": {
+    "rev": "24ac5feaa04182be854b6dadd8c652e1c7eaa48f",
+    "license": "mit",
+    "size": 65633481,
+    "files": [
+      {
+        "rfilename": "data/data-00000-of-00001.parquet",
+        "blobId": "c38aaa0410f304639fa27484eb18361aaa946341",
+        "size": 65633481,
+        "lfs": {
+          "sha256": "a37b8e45994a4d8cb7d07a2e895934623e51cb0be54aae98984c7a33d1acc84b",
+          "size": 65633481,
+          "pointerSize": 133
+        }
+      }
+    ]
+  },
+  "hazyresearch/MMLU-Pro_with_Llama_3.1_8B_Instruct_v1": {
+    "rev": "ed3e006a8612abfadf6f1625aae6b88d8f13eee7",
+    "license": "mit",
+    "size": 58438362,
+    "files": [
+      {
+        "rfilename": "data/data-00000-of-00001.parquet",
+        "blobId": "3632b1f128cde9a28abd15e451ebccaaefede78c",
+        "size": 58438362,
+        "lfs": {
+          "sha256": "ff2eef203c4f37c274f3434b92a5809de45245e102086e6e60126d7a02d12b55",
+          "size": 58438362,
+          "pointerSize": 133
+        }
+      }
+    ]
+  }
+}

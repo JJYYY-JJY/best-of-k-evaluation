@@ -1,0 +1,139 @@
+{
+  "models": {
+    "Qwen3-1.7B": {
+      "repository": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "files": [
+        {
+          "file": "config.json",
+          "size": 726,
+          "git_blob": "044a86ecf7cb32238f3fae4184e55d354787edec"
+        },
+        {
+          "file": "generation_config.json",
+          "size": 239,
+          "git_blob": "20a8a9156fc8c3f25295ca067f61fdf120d517c5"
+        },
+        {
+          "file": "merges.txt",
+          "size": 1671853,
+          "git_blob": "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+        },
+        {
+          "file": "model-00001-of-00002.safetensors",
+          "size": 3441185608,
+          "sha256": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5"
+        },
+        {
+          "file": "model-00002-of-00002.safetensors",
+          "size": 622329984,
+          "sha256": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9"
+        },
+        {
+          "file": "model.safetensors.index.json",
+          "size": 25605,
+          "git_blob": "986d7db875b47d21f68530f6baac038f1b297b39"
+        },
+        {
+          "file": "tokenizer.json",
+          "size": 11422654,
+          "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+        },
+        {
+          "file": "tokenizer_config.json",
+          "size": 9732,
+          "git_blob": "417d038a63fa3de29cfde265caedae14d1a58d92"
+        },
+        {
+          "file": "vocab.json",
+          "size": 2776833,
+          "git_blob": "4783fe10ac3adce15ac8f358ef5462739852c569"
+        }
+      ]
+    },
+    "Qwen3-8B": {
+      "repository": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "files": [
+        {
+          "file": "config.json",
+          "size": 728,
+          "git_blob": "d46195ac87f837ad233d02b2f80f148bf7c005e0"
+        },
+        {
+          "file": "generation_config.json",
+          "size": 239,
+          "git_blob": "20a8a9156fc8c3f25295ca067f61fdf120d517c5"
+        },
+        {
+          "file": "merges.txt",
+          "size": 1671853,
+          "git_blob": "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+        },
+        {
+          "file": "model-00001-of-00005.safetensors",
+          "size": 3996250744,
+          "sha256": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f"
+        },
+        {
+          "file": "model-00002-of-00005.safetensors",
+          "size": 3993160032,
+          "sha256": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282"
+        },
+        {
+          "file": "model-00003-of-00005.safetensors",
+          "size": 3959604768,
+          "sha256": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836"
+        },
+        {
+          "file": "model-00004-of-00005.safetensors",
+          "size": 3187841392,
+          "sha256": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a"
+        },
+        {
+          "file": "model-00005-of-00005.safetensors",
+          "size": 1244659840,
+          "sha256": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+        },
+        {
+          "file": "model.safetensors.index.json",
+          "size": 32878,
+          "git_blob": "2b85c00f1b118961cd7a477e2bba0fe197a4ce1a"
+        },
+        {
+          "file": "tokenizer.json",
+          "size": 11422654,
+          "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+        },
+        {
+          "file": "tokenizer_config.json",
+          "size": 9732,
+          "git_blob": "417d038a63fa3de29cfde265caedae14d1a58d92"
+        },
+        {
+          "file": "vocab.json",
+          "size": 2776833,
+          "git_blob": "4783fe10ac3adce15ac8f358ef5462739852c569"
+        }
+      ]
+    }
+  },
+  "datasets": {
+    "ARC": {
+      "repository": "allenai/ai2_arc",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "file": "ARC-Challenge/test-00000-of-00001.parquet",
+      "size": 203808,
+      "sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9",
+      "n": 1172
+    },
+    "OpenBook": {
+      "repository": "allenai/openbookqa",
+      "revision": "388097ea7776314e93a529163e0fea805b8a6454",
+      "file": "main/test-00000-of-00001.parquet",
+      "size": 55535,
+      "sha256": "cd5483e366daa230c1c87bbdc512d8b7229f14f6dd04d19fc8b1a3855aaaa8a3",
+      "n": 500
+    }
+  }
+}

@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite the paper when using these methods or results."
+type: software
+title: "Best-of-K evaluation code"
+authors:
+  - family-names: Ji
+    given-names: Junye
+    affiliation: "Department of Mathematics, University of Washington"
+repository-code: "https://github.com/JJYYY-JJY/best-of-k-evaluation"
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "Can Short Rankings Predict Best-of-K? Sharp Limits and Evaluation Design"
+  authors:
+    - family-names: Ji
+      given-names: Junye
+  year: 2026
+  notes: "Preprint"

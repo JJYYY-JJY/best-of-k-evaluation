@@ -1,0 +1,9 @@
+# Preserve the exact bytes covered by the submission and replay checksums.
+* text=auto eol=lf
+/reproduction/** -text
+/main.tex -text
+/extended/paper.tex -text
+*.pdf binary
+*.gz binary
+*.npz binary
+*.npy binary

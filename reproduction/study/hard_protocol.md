@@ -1,0 +1,9 @@
+# Hard label cap
+
+These choices are recorded after the exploratory comparison on code. This uses all available material and is not a blind replication. The result to challenge is a universal variance theorem under two hard limits. No tuning or fitted parameter is required.
+
+At G = 300 K scores and at most h = 150 pairs of labels, compare two groups of independent fresh slates at K and K+L for K=2L. Preselect one comparison within each slate. A split at K compares the maxima of the two K/2 blocks. At K+L compare the winner with the lower rank sampled proportionally to the negative coefficients. Skip equal scores in both cases. Of N comparisons with unequal scores, sample min(N,h) uniformly without replacement and scale the mean by N divided by the number of slates. Score draws and tie priorities are as in the earlier studies. Compare MSE primarily, then number of labels, sign error and opportunity loss. Report any decrease in accuracy even if MSE improves.
+
+An optional conditional variant for both depths averages away the equal-score skip whenever h suffices for every slate in which any eligible comparison is possible. Otherwise it uses the original capped protocol. We claim a comparison with the original estimator at its own depth. Compare enhanced K+L with enhanced K as a sensitivity, without asserting universal dominance.
+
+Primary K=16 and h=150. Repeat at K=8,32,64, with caps of 30,75,150,200,300 pairs for all archive pools. Use separate sensitivity sets for complete code rows, math and non-shared scorers. For an independent direct simulation, use the first panel of each code benchmark in the input manifest, and the 8B GPQA, 70B MMLU, 8B MMLU-Pro panels with the fields selected in rawcheck.CELLS. Include one cost sensitivity at h=30. Report at least one list of individual failures if any control reverses the ordering.
